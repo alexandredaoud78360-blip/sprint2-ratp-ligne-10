@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Écran 1 – Quai Direction Boulogne</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body data-ecran="quai-a">
+  <header>
+    <span class="badge-ligne">M 10</span>
+    <div>
+      <p>Direction</p>
+      <h1 id="direction-nom">Boulogne – Pont de Saint-Cloud</h1>
+    </div>
+    <div id="horloge">--:--</div>
+  </header>
+
+  <main>
+    <h2 id="station-nom">Chargement de la station...</h2>
+
+    <div id="alerte-trafic" hidden>
+      <strong>Info trafic :</strong> <span id="alerte-texte"></span>
+    </div>
+
+    <section id="passages-container">
+      <div class="passage">
+        <span class="label">1er train</span>
+        <span id="train-1-temps" class="temps">-- min</span>
+      </div>
+      <div class="passage">
+        <span class="label">2e train</span>
+        <span id="train-2-temps" class="temps">-- min</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</p>
+  </footer>
+
+  <script src="./js/stations.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
