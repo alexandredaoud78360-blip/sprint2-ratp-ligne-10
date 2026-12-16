@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Station RATP – Ligne 10 (Sélecteur)</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Dispositif Voyageur – Métro Ligne 10</h1>
+  </header>
+
+  <main>
+    <label for="station-select">Choisir une station de la Ligne 10 :</label>
+    <select id="station-select"></select>
+
+    <nav>
+      <h2>Ouvrir les écrans pour cette station :</h2>
+      <ul>
+        <li><a id="link-quai-a" href="quai-a.html">Écran 1 – Quai direction Boulogne – Pont de Saint-Cloud</a></li>
+        <li><a id="link-quai-b" href="quai-b.html">Écran 2 – Quai direction Gare d'Austerlitz</a></li>
+        <li><a id="link-ligne" href="ligne.html">Écran 3 – Plan de ligne & Info trafic</a></li>
+        <li><a id="link-station" href="station.html">Écran 4 – Correspondances & Sorties</a></li>
+      </ul>
+    </nav>
+  </main>
+
+  <footer>
+    <p>Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</p>
+  </footer>
+
+  <script src="./js/stations.js"></script>
+  <script>
+    const select = document.getElementById('station-select');
+    STATIONS_LIGNE_10.forEach(station => {
+      const option = document.createElement('option');
+      option.value = station.slug;
+      option.textContent = station.nom;
+      select.appendChild(option);
+    });
+
+    function majLiens() {
+      const slug = select.value;
+      document.getElementById('link-quai-a').href = `quai-a.html?station=${slug}`;
+      document.getElementById('link-quai-b').href = `quai-b.html?station=${slug}`;
+      document.getElementById('link-ligne').href = `ligne.html?station=${slug}`;
+      document.getElementById('link-station').href = `station.html?station=${slug}`;
+    }
+
+    select.addEventListener('change', majLiens);
+    majLiens();
+  </script>
+</body>
+</html>
