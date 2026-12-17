@@ -19,8 +19,8 @@ function majHorloge() {
 majHorloge();
 setInterval(majHorloge, 1000);
 
-// Affichage du nom de la station sur tous les écrans
-const elNomStation = document.getElementById('station-nom');
+// Affichage du nom de la station (compatible #station-nom ET #nom-station)
+const elNomStation = document.getElementById('station-nom') || document.getElementById('nom-station');
 if (elNomStation) {
   elNomStation.textContent = stationActuelle.nom;
 }
@@ -63,7 +63,22 @@ function afficherPassages(cible, liste, nonDesservi) {
   if (cible === 'quai-b' && page.includes('quai-a')) return;
   if (!page.includes('quai-a') && !page.includes('quai-b')) return;
 
-  // Trouve tous les blocs qui contiennent "-- min" (ou qui ont déjà été remplis)
+  // 1. Cas maquette Desktop-2 (#temps-1 et #temps-2)
+  const elT1 = document.getElementById('temps-1');
+  const elT2 = document.getElementById('temps-2');
+  if (elT1 && elT2) {
+    if (nonDesservi) {
+      elT1.textContent = '—';
+      elT2.textContent = '—';
+    } else {
+      // Retire " min" pour n'afficher que le chiffre dans le gros bloc jaune
+      elT1.textContent = liste[0] ? String(liste[0].attente).replace(/\s*min/i, '') : '--';
+      elT2.textContent = liste[1] ? String(liste[1].attente).replace(/\s*min/i, '') : '--';
+    }
+    return;
+  }
+
+  // 2. Cas anciens écrans ("-- min")
   const toutesLesBalises = Array.from(document.querySelectorAll('span, div, p, strong, b'));
   const pastilles = toutesLesBalises.filter(el =>
     el.children.length === 0 &&
@@ -88,78 +103,41 @@ function afficherTrafic(trafic) {
 
 chargerDonneesStation();
 setInterval(chargerDonneesStation, 30000);
-// Injection automatique de la barre de navigation entre les écrans
-document.addEventListener("DOMContentLoaded", () => {
-  const params = new URLSearchParams(window.location.search);
-  const station = params.get("station");
-  const suffix = station ? `?station=${encodeURIComponent(station)}` : "";
-  const pageActuelle = window.location.pathname.split("/").pop() || "index.html";
 
-  const nav = document.createElement("nav");
-  nav.className = "nav-ecrans";
+// Injection unique de la barre de navigation + sélecteur de station
+document.addEventListener('DOMContentLoaded', () => {
+  const suffix = slug ? `?station=${encodeURIComponent(slug)}` : '';
+  const pageActuelle = window.location.pathname.split('/').pop() || 'index.html';
+
+  const nav = document.createElement('nav');
+  nav.className = 'nav-ecrans';
 
   const liens = [
-    { href: `index.html${suffix}`, label: "Accueil", page: "index.html" },
-    { href: `quai-a.html${suffix}`, label: "Quai A", page: "quai-a.html" },
-    { href: `quai-b.html${suffix}`, label: "Quai B", page: "quai-b.html" },
-    { href: `ligne.html${suffix}`, label: "Ligne", page: "ligne.html" },
-    { href: `station.html${suffix}`, label: "Station", page: "station.html" }
+    { href: `index.html${suffix}`, label: 'Accueil', page: 'index.html' },
+    { href: `quai-a.html${suffix}`, label: 'Quai A', page: 'quai-a.html' },
+    { href: `quai-b.html${suffix}`, label: 'Quai B', page: 'quai-b.html' },
+    { href: `ligne.html${suffix}`, label: 'Ligne', page: 'ligne.html' },
+    { href: `station.html${suffix}`, label: 'Station', page: 'station.html' }
   ];
 
   nav.innerHTML = liens
-    .map(l => `<a href="${l.href}" class="${pageActuelle === l.page ? "actif" : ""}">${l.label}</a>`)
-    .join("");
+    .map(l => `<a href="${l.href}" class="${pageActuelle === l.page ? 'actif' : ''}">${l.label}</a>`)
+    .join('');
 
-  document.body.appendChild(nav);
-});
-// Injection automatique de la barre de navigation + sélecteur de station
-document.addEventListener("DOMContentLoaded", () => {
-  const params = new URLSearchParams(window.location.search);
-  const stationActuelle = params.get("station") || "";
-  const suffix = stationActuelle ? `?station=${encodeURIComponent(stationActuelle)}` : "";
-  const pageActuelle = window.location.pathname.split("/").pop() || "index.html";
-
-  const nav = document.createElement("nav");
-  nav.className = "nav-ecrans";
-
-  // 1. Liens vers les écrans
-  const liens = [
-    { href: `index.html${suffix}`, label: "Accueil", page: "index.html" },
-    { href: `quai-a.html${suffix}`, label: "Quai A", page: "quai-a.html" },
-    { href: `quai-b.html${suffix}`, label: "Quai B", page: "quai-b.html" },
-    { href: `ligne.html${suffix}`, label: "Ligne", page: "ligne.html" },
-    { href: `station.html${suffix}`, label: "Station", page: "station.html" }
-  ];
-
-  nav.innerHTML = liens
-    .map(l => `<a href="${l.href}" class="${pageActuelle === l.page ? "actif" : ""}">${l.label}</a>`)
-    .join("");
-
-  // 2. Menu déroulant pour changer de station (utilise la liste de stations.js si dispo)
-  const listeStations = typeof STATIONS !== "undefined" ? STATIONS : [];
+  // Menu déroulant utilisant bien STATIONS_LIGNE_10
+  const listeStations = typeof STATIONS_LIGNE_10 !== 'undefined' ? STATIONS_LIGNE_10 : [];
   if (listeStations.length > 0) {
-    const select = document.createElement("select");
-    select.className = "nav-select-station";
-    select.setAttribute("aria-label", "Choisir une station");
+    const select = document.createElement('select');
+    select.className = 'nav-select-station';
+    select.setAttribute('aria-label', 'Choisir une station');
 
-    select.innerHTML =
-      `<option value="">— Station —</option>` +
-      listeStations
-        .map(s => {
-          const val = s.slug || s.id || s.nom;
-          const label = s.nom || s.name || val;
-          return `<option value="${val}" ${stationActuelle === val ? "selected" : ""}>${label}</option>`;
-        })
-        .join("");
+    select.innerHTML = listeStations
+      .map(s => `<option value="${s.slug}" ${slug === s.slug ? 'selected' : ''}>${s.nom}</option>`)
+      .join('');
 
-    select.addEventListener("change", (e) => {
-      const nouvelleStation = e.target.value;
+    select.addEventListener('change', (e) => {
       const url = new URL(window.location.href);
-      if (nouvelleStation) {
-        url.searchParams.set("station", nouvelleStation);
-      } else {
-        url.searchParams.delete("station");
-      }
+      url.searchParams.set('station', e.target.value);
       window.location.href = url.toString();
     });
 
