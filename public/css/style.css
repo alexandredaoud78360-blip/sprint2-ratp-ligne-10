@@ -111,3 +111,32 @@ footer {
   padding: 0.8rem;
   font-size: 0.95rem;
 }
+/* Barre de navigation discrète pour changer d'écran */
+.nav-ecrans {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 6px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+}
+
+.nav-ecrans a {
+  color: #f8fafc;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.nav-ecrans a:hover,
+.nav-ecrans a.actif {
+  background: #c9910d; /* Jaune ocre Ligne 10 */
+  color: #0f172a;
+}
