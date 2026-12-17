@@ -207,7 +207,7 @@ const INFOS_STATIONS = {
   // Tu peux ajouter les autres stations exactement sur le même modèle
 };
 
-function afficherInfosStation() {
+async function afficherInfosStation() {
   const elGauche = document.getElementById('sorties-gauche');
   const elDroite = document.getElementById('sorties-droite');
   const elCorresp = document.getElementById('correspondances-liste');
@@ -222,7 +222,7 @@ function afficherInfosStation() {
     proximite: `Quartier de ${stationActuelle.nom}`
   };
 
-  // Sorties gauche & droite
+  // Sorties gauche & droite + À proximité (données statiques)
   elGauche.innerHTML = info.sortiesGauche
     .map(s => `<div class="ef-sortie-item"><span class="ef-sortie-num">${s.num}</span><span>${s.nom}</span></div>`)
     .join('');
@@ -231,25 +231,40 @@ function afficherInfosStation() {
     .map(s => `<div class="ef-sortie-item"><span class="ef-sortie-num">${s.num}</span><span>${s.nom}</span></div>`)
     .join('');
 
-  // Correspondances (Métro + Bus)
-  const htmlMetro = info.metro.length
+  elProx.textContent = info.proximite;
+
+  // Correspondances (API Navitia en direct, avec repli sur INFOS_STATIONS)
+  let metro = info.metro;
+  let bus = info.bus;
+
+  try {
+    const res = await fetch(`/api/correspondances?slug=${encodeURIComponent(slug)}`);
+    if (res.ok) {
+      const apiData = await res.json();
+      if ((apiData.metro && apiData.metro.length > 0) || (apiData.bus && apiData.bus.length > 0)) {
+        metro = apiData.metro || [];
+        bus = apiData.bus || [];
+      }
+    }
+  } catch (err) {
+    console.warn('Repli correspondances locales');
+  }
+
+  const htmlMetro = metro.length
     ? `<div class="ef-corresp-metro"><span class="ef-metro-sm">M</span>` +
-      info.metro.map(m => `<span class="ef-ligne13-sm" style="background:${m.bg}">${m.num}</span>`).join('') +
+      metro.map(m => `<span class="ef-ligne13-sm" style="background:${m.bg};color:${m.color || '#060e1d'};">${m.num}</span>`).join('') +
       `</div>`
     : '';
 
-  const htmlBus = info.bus.length
+  const htmlBus = bus.length
     ? `<div class="ef-bus-label">BUS</div><div class="ef-bus-grid">` +
-      info.bus.map(b => `<span class="ef-bus-badge" style="background:${b.bg};color:${b.color};">${b.num}</span>`).join('') +
+      bus.map(b => `<span class="ef-bus-badge" style="background:${b.bg};color:${b.color};">${b.num}</span>`).join('') +
       `</div>`
     : '';
 
   elCorresp.innerHTML = (htmlMetro || htmlBus)
     ? htmlMetro + htmlBus
     : '<span style="font-size:24px;font-weight:600;">Aucune correspondance directe</span>';
-
-  // À proximité
-  elProx.textContent = info.proximite;
 }
 
 afficherInfosStation();
