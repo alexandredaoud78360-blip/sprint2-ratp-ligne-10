@@ -5,118 +5,19 @@
 }
 
 body {
-  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-family: "Parisine", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   background-color: #f4f5f7;
   color: #1c1c1c;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  min-height: 100vh;
 }
 
-header {
-  background-color: #1b2845;
-  color: #ffffff;
-  padding: 1.5rem 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.badge-ligne {
-  background-color: #e3b32a;
-  color: #1c1c1c;
-  font-weight: 900;
-  font-size: 2.5rem;
-  padding: 0.4rem 1.2rem;
-  border-radius: 50px;
-}
-
-header h1 {
-  font-size: clamp(1.8rem, 3.5vw, 3rem);
-}
-
-#horloge {
-  font-size: clamp(2rem, 3.5vw, 3.2rem);
-  font-weight: bold;
-  font-variant-numeric: tabular-nums;
-}
-
-main {
-  flex: 1;
-  padding: 2rem 2.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2rem;
-}
-
-#station-nom {
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  color: #1b2845;
-}
-
-#passages-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.passage {
-  background-color: #ffffff;
-  border-left: 12px solid #e3b32a;
-  padding: 1.5rem 2.5rem;
-  border-radius: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.passage .label {
-  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
-  font-weight: 600;
-}
-
-.passage .temps {
-  background-color: #1c1c1c;
-  color: #ffcc00;
-  font-size: clamp(2.8rem, 5vw, 4.5rem);
-  font-weight: 900;
-  padding: 0.4rem 1.5rem;
-  border-radius: 8px;
-}
-
-#alerte-trafic {
-  background-color: #d9381e;
-  color: #ffffff;
-  padding: 1rem 1.5rem;
-  font-size: 1.4rem;
-  border-radius: 6px;
-}
-
-ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  font-size: 1.5rem;
-}
-
-footer {
-  background-color: #e5e7eb;
-  color: #374151;
-  text-align: center;
-  padding: 0.8rem;
-  font-size: 0.95rem;
-}
-/* Barre de navigation discrète pour changer d'écran */
+/* ===== Barre de navigation discrète + sélecteur de station ===== */
 .nav-ecrans {
   position: fixed;
   bottom: 14px;
   right: 14px;
   display: flex;
+  align-items: center;
   gap: 8px;
   background: rgba(15, 23, 42, 0.85);
   padding: 6px 10px;
@@ -137,9 +38,10 @@ footer {
 
 .nav-ecrans a:hover,
 .nav-ecrans a.actif {
-  background: #c9910d; /* Jaune ocre Ligne 10 */
+  background: #c9910d;
   color: #0f172a;
 }
+
 .nav-select-station {
   background: #1e293b;
   color: #f8fafc;
@@ -157,162 +59,410 @@ footer {
 .nav-select-station:focus {
   border-color: #c9910d;
 }
-/* ===== Écran Quai (Maquette Desktop - 2) ===== */
-.ecran-quai-v2 {
+
+/* ===== DESIGN FINAL DES 4 ÉCRANS ===== */
+.ecran-final {
   margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: "Parisine", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: #ffffff;
   color: #060e1d;
 }
 
-/* Header */
-.q2-header {
+.bandeau-jaune-haut {
+  height: 12px;
+  background: #d9a734;
+}
+
+.ef-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 48px;
+  padding: 20px 48px;
   background: #ffffff;
-  border-bottom: 4px solid #060e1d;
+  border-bottom: 10px solid #d9a734;
 }
 
-.q2-header-left {
+.ef-header-left {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
+  flex: 1;
 }
 
-.q2-pastilles {
+.ef-pastilles {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.q2-metro {
-  width: 72px;
-  height: 72px;
+.ef-metro {
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
-  border: 6px solid #060e1d;
+  border: 6px solid #16202a;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 40px;
   font-weight: 700;
-  color: #060e1d;
-  box-sizing: border-box;
 }
 
-.q2-ligne10 {
-  width: 72px;
-  height: 72px;
+.ef-ligne10 {
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
-  background: #c9910d;
+  background: #d9a734;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 38px;
+  font-size: 40px;
   font-weight: 700;
-  color: #060e1d;
+  color: #16202a;
 }
 
-.q2-station {
+.ef-station {
   margin: 0;
-  font-size: 48px;
+  font-size: 46px;
   font-weight: 700;
-  color: #060e1d;
 }
 
-.q2-horloge {
+.ef-header-sep {
+  width: 4px;
+  height: 82px;
   background: #060e1d;
-  color: #ffffff;
-  font-size: 40px;
+  margin: 0 36px;
+}
+
+.ef-horloge {
+  font-size: 56px;
   font-weight: 700;
-  padding: 12px 28px;
-  letter-spacing: 2px;
+  color: #000000;
+  min-width: 190px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Main 2 colonnes */
-.q2-main {
+/* --- Quais A & B --- */
+.ef-quai-main {
   flex: 1;
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-}
-
-.q2-passages {
   background: #060e1d;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-evenly;
-  padding: 40px;
+  padding: 40px 24px;
 }
 
-.q2-passage-bloc {
+.ef-quai-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
+  width: 40%;
 }
 
-.q2-label {
+.ef-quai-label {
   font-size: 32px;
-  font-weight: 500;
-  color: #ffffff;
-}
-
-.q2-temps {
-  font-size: 190px;
   font-weight: 700;
-  line-height: 0.95;
-  color: #ffcd00;
 }
 
-.q2-unite {
-  font-size: 36px;
-  font-weight: 600;
-  color: #ffcd00;
+.ef-quai-temps {
+  font-size: 240px;
+  font-weight: 700;
+  line-height: 0.9;
 }
 
-.q2-separateur {
-  width: 6px;
-  height: 260px;
-  background: #ffffff;
+.ef-quai-temps-2 {
+  font-size: 170px;
 }
 
-/* Info trafic */
-.q2-trafic {
-  background: #ffffff;
-  padding: 48px;
+.ef-quai-sep {
+  width: 8px;
+  height: 360px;
+  background: #d9d9d6;
+  border-radius: 4px;
+}
+
+/* --- Plan de ligne --- */
+.ef-ligne-main {
+  flex: 1;
+  padding: 50px 56px 28px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 28px;
+  justify-content: space-between;
 }
 
-.q2-trafic-badge {
-  border: 3px solid #060e1d;
-  padding: 8px 20px;
+.ef-thermo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 150px;
+  margin-bottom: 70px;
+}
+
+.ef-thermo-ligne {
+  position: absolute;
+  left: 20px;
+  right: 70px;
+  top: 50%;
+  height: 16px;
+  background: #d9a734;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.ef-thermo-arret {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ef-arret-nom {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: rotate(-38deg);
+  transform-origin: bottom left;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.ef-actif .ef-arret-nom {
+  font-size: 32px;
+  bottom: 54px;
+}
+
+.ef-dot-simple {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #d9a734;
+}
+
+.ef-dot-corresp {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 6px solid #000000;
+}
+
+.ef-actif .ef-dot-corresp {
+  width: 60px;
+  height: 60px;
+  border-width: 7px;
+}
+
+.ef-arret-corresp {
+  position: absolute;
+  top: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ef-mini-m, .ef-mini-rer {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #16202a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ef-mini-m { border-radius: 50%; }
+.ef-mini-rer { border-radius: 6px; font-size: 10px; }
+
+.ef-mini-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bg-m13 { background: #6ec4e8; color: #060e1d; }
+.bg-m6 { background: #77c696; color: #060e1d; }
+.bg-rerc { background: #ffcd00; color: #060e1d; border-radius: 6px; }
+
+.ef-thermo-suite {
+  display: flex;
+  gap: 6px;
+  z-index: 1;
+}
+.ef-thermo-suite span {
+  width: 8px;
+  height: 16px;
+  background: #d9a734;
+  border-radius: 2px;
+}
+
+.ef-direction-badge {
+  align-self: flex-start;
+  background: #0044b5;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  padding: 10px 22px;
+}
+
+/* --- Station & Sorties --- */
+.ef-station-main {
+  flex: 1;
+  padding: 28px 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ef-sorties-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.ef-sortie-card {
+  background: #0044b5;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ef-sortie-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ef-sortie-head-right {
+  justify-content: space-between;
+}
+
+.ef-fleche {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ef-sortie-titre {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.ef-sortie-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.ef-sortie-num {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ef-corresp-zone {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.ef-corresp-titre {
+  margin: 0 0 18px;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.ef-corresp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
+.ef-corresp-metro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ef-metro-sm {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 4px solid #16202a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.ef-ligne13-sm {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #6ec4e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 28px;
   font-weight: 700;
-  color: #060e1d;
 }
 
-.q2-trafic-texte {
-  margin: 0;
-  font-size: 28px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: #060e1d;
+.ef-bus-label {
+  font-size: 26px;
+  font-weight: 700;
+  border-top: 3px solid #16202a;
+  border-bottom: 3px solid #16202a;
+  padding: 6px 4px;
 }
 
-/* Footer jaune */
-.q2-footer {
-  background: #c9910d;
+.ef-bus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 86px);
+  gap: 8px;
+}
+
+.ef-bus-badge {
+  border-radius: 6px;
+  padding: 6px 0;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ef-proximite {
+  font-size: 24px;
+  line-height: 1.3;
+  margin-top: 10px;
+}
+
+/* --- Footer jaune commun --- */
+.ef-footer {
+  background: #d9a734;
   color: #060e1d;
   text-align: center;
-  padding: 16px 32px;
-  font-size: 16px;
+  padding: 12px 24px;
+  font-size: 14px;
   font-weight: 600;
 }

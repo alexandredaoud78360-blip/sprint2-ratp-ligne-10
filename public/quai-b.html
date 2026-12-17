@@ -1,44 +1,45 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Écran 1 – Quai Direction Boulogne</title>
-  <link rel="stylesheet" href="./css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quai A — Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body data-ecran="quai-b">
-  <header>
-    <span class="badge-ligne">M 10</span>
-    <div>
-      <p>Direction</p>
-      <h1 id="direction-nom">Gare d'Austerlitz</h1>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <h1 id="nom-station" class="ef-station">Duroc</h1>
     </div>
-    <div id="horloge">--:--</div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
   </header>
 
-  <main>
-    <h2 id="station-nom">Chargement de la station...</h2>
-
-    <div id="alerte-trafic" hidden>
-      <strong>Info trafic :</strong> <span id="alerte-texte"></span>
+  <main class="ef-quai-main">
+    <div class="ef-quai-col">
+      <span class="ef-quai-label">1er métro</span>
+      <span id="temps-1" class="ef-quai-temps">--</span>
     </div>
 
-    <section id="passages-container">
-      <div class="passage">
-        <span class="label">1er train</span>
-        <span id="train-1-temps" class="temps">-- min</span>
-      </div>
-      <div class="passage">
-        <span class="label">2e train</span>
-        <span id="train-2-temps" class="temps">-- min</span>
-      </div>
-    </section>
+    <div class="ef-quai-sep"></div>
+
+    <div class="ef-quai-col">
+      <span class="ef-quai-label">2ème métro</span>
+      <span id="temps-2" class="ef-quai-temps ef-quai-temps-2">--</span>
+    </div>
   </main>
 
-  <footer>
-    <p>Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</p>
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
   </footer>
 
-  <script src="./js/stations.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

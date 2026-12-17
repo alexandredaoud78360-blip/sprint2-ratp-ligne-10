@@ -3,54 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Écran Quai — Ligne 10</title>
+  <title>Quai A — Ligne 10</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="ecran-quai-v2">
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
 
-  <!-- BANDEAU HAUT -->
-  <header class="q2-header">
-    <div class="q2-header-left">
-      <div class="q2-pastilles">
-        <span class="q2-metro">M</span>
-        <span class="q2-ligne10">10</span>
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
       </div>
-      <h1 id="nom-station" class="q2-station">Nom de la gare</h1>
+      <h1 id="nom-station" class="ef-station">Duroc</h1>
     </div>
-    <div id="horloge" class="q2-horloge">--:--</div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
   </header>
 
-  <!-- CONTENU PRINCIPAL (2 COLONNES) -->
-  <main class="q2-main">
-    <!-- Colonne gauche : Prochain / Suivant -->
-    <section class="q2-passages">
-      <div class="q2-passage-bloc">
-        <span class="q2-label">Prochain</span>
-        <span id="temps-1" class="q2-temps">--</span>
-        <span class="q2-unite">min</span>
-      </div>
+  <main class="ef-quai-main">
+    <div class="ef-quai-col">
+      <span class="ef-quai-label">1er métro</span>
+      <span id="temps-1" class="ef-quai-temps">--</span>
+    </div>
 
-      <div class="q2-separateur"></div>
+    <div class="ef-quai-sep"></div>
 
-      <div class="q2-passage-bloc">
-        <span class="q2-label">Suivant</span>
-        <span id="temps-2" class="q2-temps">--</span>
-        <span class="q2-unite">min</span>
-      </div>
-    </section>
-
-    <!-- Colonne droite : Info trafic -->
-    <aside class="q2-trafic">
-      <div class="q2-trafic-badge">Info trafic</div>
-      <p id="alerte-trafic" class="q2-trafic-texte">
-        Trafic normal sur l'ensemble de la Ligne 10.
-      </p>
-    </aside>
+    <div class="ef-quai-col">
+      <span class="ef-quai-label">2ème métro</span>
+      <span id="temps-2" class="ef-quai-temps ef-quai-temps-2">--</span>
+    </div>
   </main>
 
-  <!-- PIED DE PAGE -->
-  <footer class="q2-footer">
-    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités. Données temps réel issues de l'API open data PRIM (IDFM).
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
   </footer>
 
   <script src="js/stations.js"></script>

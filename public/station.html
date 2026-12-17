@@ -1,34 +1,91 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Écran 4 – Informations Station</title>
-  <link rel="stylesheet" href="./css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Station & Sorties — Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body data-ecran="station">
-  <header>
-    <span class="badge-ligne">M 10</span>
-    <h1 id="station-nom">Station</h1>
-    <div id="horloge">--:--</div>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <h1 id="nom-station" class="ef-station">Duroc</h1>
+    </div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
   </header>
 
-  <main>
-    <section>
-      <h2>Correspondances</h2>
-      <ul id="correspondances-liste"></ul>
+  <main class="ef-station-main">
+    <section class="ef-sorties-grid">
+      <div class="ef-sortie-card">
+        <div class="ef-sortie-head">
+          <span class="ef-fleche">←</span>
+          <span class="ef-sortie-titre">Sortie</span>
+        </div>
+        <div class="ef-sortie-item">
+          <span class="ef-sortie-num">3</span>
+          <span>Place Léon-Paul Fargue</span>
+        </div>
+        <div class="ef-sortie-item">
+          <span class="ef-sortie-num">4</span>
+          <span>Boulevard du Montparnasse</span>
+        </div>
+      </div>
+
+      <div class="ef-sortie-card">
+        <div class="ef-sortie-head ef-sortie-head-right">
+          <span class="ef-sortie-titre">Sortie</span>
+          <span class="ef-fleche">↗</span>
+        </div>
+        <div class="ef-sortie-item">
+          <span class="ef-sortie-num">1</span>
+          <span>Boulevard des Invalides</span>
+        </div>
+        <div class="ef-sortie-item">
+          <span class="ef-sortie-num">2</span>
+          <span>Rue de Sèvres</span>
+        </div>
+      </div>
     </section>
 
-    <section>
-      <h2>Sorties</h2>
-      <ul id="sorties-liste"></ul>
+    <section class="ef-corresp-zone">
+      <h2 class="ef-corresp-titre">Correspondances</h2>
+      <div class="ef-corresp-row">
+        <div class="ef-corresp-metro">
+          <span class="ef-metro-sm">M</span>
+          <span class="ef-ligne13-sm">13</span>
+        </div>
+
+        <div class="ef-bus-label">BUS</div>
+
+        <div class="ef-bus-grid">
+          <span class="ef-bus-badge" style="background:#f59cb4;color:#060e1d;">28</span>
+          <span class="ef-bus-badge" style="background:#9d9b3b;color:#fff;">32</span>
+          <span class="ef-bus-badge" style="background:#ec8847;color:#060e1d;">70</span>
+          <span class="ef-bus-badge" style="background:#e2231a;color:#fff;">86</span>
+          <span class="ef-bus-badge" style="background:#7ccad8;color:#060e1d;">89</span>
+          <span class="ef-bus-badge" style="background:#ffcd00;color:#060e1d;">92</span>
+        </div>
+      </div>
     </section>
+
+    <div class="ef-proximite">
+      <strong>À proximité :</strong><br />
+      Hôpital Necker - Enfants Malades
+    </div>
   </main>
 
-  <footer>
-    <p>Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</p>
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
   </footer>
 
-  <script src="./js/stations.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
