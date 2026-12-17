@@ -39,6 +39,14 @@ const STOP_IDS = {
   'gare-d-austerlitz': 'STIF:StopArea:SP:47879:'
 };
 
+// Convertit 'STIF:StopArea:SP:47066:' en 'stop_area:IDFM:47066' pour Navitia v2
+function getNavitiaStopAreaId(slug) {
+  const rawId = STOP_IDS[slug];
+  if (!rawId) return null;
+  const match = rawId.match(/(\d+)/);
+  return match ? `stop_area:IDFM:${match[1]}` : null;
+}
+
 function calculerMinutes(isoTime) {
   if (!isoTime) return '--';
   const diffMs = new Date(isoTime) - new Date();
@@ -47,8 +55,7 @@ function calculerMinutes(isoTime) {
   return `${min} min`;
 }
 
-// 1. Passages en temps réel : GET /api/station?slug=jussieu
-// 1. Passages en temps réel via Navitia v2 : GET /api/station?slug=michel-ange-molitor
+// 1. Passages en temps réel via Navitia v2 (sans appel /places) : GET /api/station?slug=odeon
 app.get('/api/station', async (req, res) => {
   const slug = req.query.slug || 'jussieu';
   const apiKey = process.env.PRIM_API_KEY;
@@ -57,20 +64,12 @@ app.get('/api/station', async (req, res) => {
     return res.status(500).json({ error: 'Clé PRIM_API_KEY manquante.' });
   }
 
+  const stopAreaId = getNavitiaStopAreaId(slug);
+  if (!stopAreaId) {
+    return res.status(404).json({ error: `Station inconnue : ${slug}` });
+  }
+
   try {
-    // 1. On trouve le vrai identifiant officiel de la station (stop_area)
-    const query = encodeURIComponent(slug.replace(/-/g, ' '));
-    const urlPlaces = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/places?q=${query}&type[]=stop_area&count=1`;
-    const resPlaces = await fetch(urlPlaces, { headers: { apikey: apiKey } });
-    if (!resPlaces.ok) throw new Error(`Erreur Navitia places HTTP ${resPlaces.status}`);
-    const dataPlaces = await resPlaces.json();
-
-    const stopAreaId = dataPlaces?.places?.[0]?.stop_area?.id;
-    if (!stopAreaId) {
-      throw new Error(`Station introuvable dans Navitia : ${slug}`);
-    }
-
-    // 2. On récupère les prochains départs temps réel de la Ligne 10 (C01380)
     const urlDepartures = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/stop_areas/${encodeURIComponent(stopAreaId)}/lines/line%3AIDFM%3AC01380/departures?count=10`;
     const resDep = await fetch(urlDepartures, { headers: { apikey: apiKey } });
     if (!resDep.ok) throw new Error(`Erreur Navitia departures HTTP ${resDep.status}`);
@@ -84,8 +83,8 @@ app.get('/api/station', async (req, res) => {
       const rawDate = dep?.stop_date_time?.departure_date_time; // format YYYYMMDDTHHMMSS
       let isoTime = null;
       if (rawDate && rawDate.length >= 15) {
-        isoTime = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T${rawDate.slice(9, 11)}:${rawDate.slice(11, 13)}:${rawDate.slice(13, 15)}`;
-       isoTime = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T${rawDate.slice(9, 11)}:${rawDate.slice(11, 13)}:${rawDate.slice(13, 15)}+01:00`;}
+        isoTime = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T${rawDate.slice(9, 11)}:${rawDate.slice(11, 13)}:${rawDate.slice(13, 15)}+01:00`;
+      }
 
       const item = {
         destination: dest,
@@ -153,7 +152,7 @@ app.get('/api/trafic', async (req, res) => {
   }
 });
 
-// 3. Correspondances (Métro / Bus) via Navitia v2 : GET /api/correspondances?slug=odeon
+// 3. Correspondances (Métro / Bus) via Navitia v2 (sans appel /places) : GET /api/correspondances?slug=odeon
 app.get('/api/correspondances', async (req, res) => {
   const slug = req.query.slug || 'boulogne-pont-de-saint-cloud';
   const apiKey = process.env.PRIM_API_KEY;
@@ -162,19 +161,12 @@ app.get('/api/correspondances', async (req, res) => {
     return res.status(500).json({ error: 'Clé PRIM_API_KEY manquante.' });
   }
 
+  const stopAreaId = getNavitiaStopAreaId(slug);
+  if (!stopAreaId) {
+    return res.json({ metro: [], bus: [] });
+  }
+
   try {
-    const query = encodeURIComponent(slug.replace(/-/g, ' '));
-    const urlPlaces = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/places?q=${query}&type[]=stop_area&count=1`;
-
-    const resPlaces = await fetch(urlPlaces, { headers: { apikey: apiKey } });
-    if (!resPlaces.ok) throw new Error('Erreur recherche station Navitia');
-    const dataPlaces = await resPlaces.json();
-
-    const stopAreaId = dataPlaces?.places?.[0]?.stop_area?.id;
-    if (!stopAreaId) {
-      return res.json({ metro: [], bus: [] });
-    }
-
     const urlLines = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/stop_areas/${encodeURIComponent(stopAreaId)}/lines?count=50`;
     const resLines = await fetch(urlLines, { headers: { apikey: apiKey } });
     if (!resLines.ok) throw new Error('Erreur récupération lignes Navitia');
