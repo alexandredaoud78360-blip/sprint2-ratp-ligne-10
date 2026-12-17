@@ -1,34 +1,92 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Écran 3 – Ligne 10 & Info Trafic</title>
-  <link rel="stylesheet" href="./css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan de ligne — Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body data-ecran="ligne">
-  <header>
-    <span class="badge-ligne">M 10</span>
-    <h1>État du trafic & Plan de ligne</h1>
-    <div id="horloge">--:--</div>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <h1 id="nom-station" class="ef-station">Duroc</h1>
+    </div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
   </header>
 
-  <main>
-    <section id="etat-trafic-bloc">
-      <h2 id="trafic-titre">Trafic normal sur l'ensemble de la ligne</h2>
-      <p id="trafic-detail">Aucune perturbation signalée.</p>
-    </section>
+  <main class="ef-ligne-main">
+    <div class="ef-thermo-wrap">
+      <div class="ef-thermo-ligne"></div>
 
-    <section>
-      <h2>Stations de la ligne (Station actuelle : <span id="station-nom">--</span>)</h2>
-      <ul id="plan-ligne-liste"></ul>
-    </section>
+      <div class="ef-thermo-arret ef-actif">
+        <span class="ef-arret-nom">Duroc</span>
+        <span class="ef-dot-corresp"></span>
+        <div class="ef-arret-corresp">
+          <span class="ef-mini-m">M</span>
+          <span class="ef-mini-num bg-m13">13</span>
+        </div>
+      </div>
+
+      <div class="ef-thermo-arret">
+        <span class="ef-arret-nom">Ségur</span>
+        <span class="ef-dot-simple"></span>
+      </div>
+
+      <div class="ef-thermo-arret">
+        <span class="ef-arret-nom">La Motte-Piquette-Grenelle</span>
+        <span class="ef-dot-corresp"></span>
+        <div class="ef-arret-corresp">
+          <span class="ef-mini-m">M</span>
+          <span class="ef-mini-num bg-m6">6</span>
+        </div>
+      </div>
+
+      <div class="ef-thermo-arret">
+        <span class="ef-arret-nom">Avenue Émile Zola</span>
+        <span class="ef-dot-simple"></span>
+      </div>
+
+      <div class="ef-thermo-arret">
+        <span class="ef-arret-nom">Charles Michels</span>
+        <span class="ef-dot-simple"></span>
+      </div>
+
+      <div class="ef-thermo-arret">
+        <span class="ef-arret-nom">Javel - André Citroën</span>
+        <span class="ef-dot-corresp"></span>
+        <div class="ef-arret-corresp">
+          <span class="ef-mini-rer">RER</span>
+          <span class="ef-mini-num bg-rerc">C</span>
+        </div>
+      </div>
+
+      <div class="ef-thermo-arret">
+        <span class="ef-arret-nom">Église d'Auteuil</span>
+        <span class="ef-dot-simple"></span>
+      </div>
+
+      <div class="ef-thermo-suite">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="ef-direction-badge">
+      Direction → Boulogne - Pont de Saint-Cloud
+    </div>
   </main>
 
-  <footer>
-    <p>Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</p>
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
   </footer>
 
-  <script src="./js/stations.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
