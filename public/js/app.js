@@ -88,3 +88,27 @@ function afficherTrafic(trafic) {
 
 chargerDonneesStation();
 setInterval(chargerDonneesStation, 30000);
+// Injection automatique de la barre de navigation entre les écrans
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const station = params.get("station");
+  const suffix = station ? `?station=${encodeURIComponent(station)}` : "";
+  const pageActuelle = window.location.pathname.split("/").pop() || "index.html";
+
+  const nav = document.createElement("nav");
+  nav.className = "nav-ecrans";
+
+  const liens = [
+    { href: `index.html${suffix}`, label: "Accueil", page: "index.html" },
+    { href: `quai-a.html${suffix}`, label: "Quai A", page: "quai-a.html" },
+    { href: `quai-b.html${suffix}`, label: "Quai B", page: "quai-b.html" },
+    { href: `ligne.html${suffix}`, label: "Ligne", page: "ligne.html" },
+    { href: `station.html${suffix}`, label: "Station", page: "station.html" }
+  ];
+
+  nav.innerHTML = liens
+    .map(l => `<a href="${l.href}" class="${pageActuelle === l.page ? "actif" : ""}">${l.label}</a>`)
+    .join("");
+
+  document.body.appendChild(nav);
+});
