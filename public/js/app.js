@@ -167,3 +167,89 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.body.appendChild(nav);
 });
+// Données statiques des sorties, correspondances et lieux à proximité par station
+const INFOS_STATIONS = {
+  'duroc': {
+    sortiesGauche: [
+      { num: '3', nom: 'Place Léon-Paul Fargue' },
+      { num: '4', nom: 'Boulevard du Montparnasse' }
+    ],
+    sortiesDroite: [
+      { num: '1', nom: 'Boulevard des Invalides' },
+      { num: '2', nom: 'Rue de Sèvres' }
+    ],
+    metro: [{ num: '13', bg: '#6ec4e8' }],
+    bus: [
+      { num: '28', bg: '#f59cb4', color: '#060e1d' },
+      { num: '32', bg: '#9d9b3b', color: '#fff' },
+      { num: '70', bg: '#ec8847', color: '#060e1d' },
+      { num: '86', bg: '#e2231a', color: '#fff' },
+      { num: '89', bg: '#7ccad8', color: '#060e1d' },
+      { num: '92', bg: '#ffcd00', color: '#060e1d' }
+    ],
+    proximite: 'Hôpital Necker - Enfants Malades'
+  },
+  'mirabeau': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place de Barcelone' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Mirabeau' }
+    ],
+    metro: [],
+    bus: [
+      { num: '22', bg: '#9d9b3b', color: '#fff' },
+      { num: '62', bg: '#f59cb4', color: '#060e1d' },
+      { num: '72', bg: '#e2231a', color: '#fff' }
+    ],
+    proximite: 'Pont Mirabeau — Quais de Seine'
+  }
+  // Tu peux ajouter les autres stations exactement sur le même modèle
+};
+
+function afficherInfosStation() {
+  const elGauche = document.getElementById('sorties-gauche');
+  const elDroite = document.getElementById('sorties-droite');
+  const elCorresp = document.getElementById('correspondances-liste');
+  const elProx = document.getElementById('proximite-texte');
+  if (!elGauche || !elDroite || !elCorresp || !elProx) return;
+
+  const info = INFOS_STATIONS[slug] || {
+    sortiesGauche: [{ num: '1', nom: 'Sortie principale' }],
+    sortiesDroite: [{ num: '2', nom: 'Sortie secondaire' }],
+    metro: [],
+    bus: [],
+    proximite: `Quartier de ${stationActuelle.nom}`
+  };
+
+  // Sorties gauche & droite
+  elGauche.innerHTML = info.sortiesGauche
+    .map(s => `<div class="ef-sortie-item"><span class="ef-sortie-num">${s.num}</span><span>${s.nom}</span></div>`)
+    .join('');
+
+  elDroite.innerHTML = info.sortiesDroite
+    .map(s => `<div class="ef-sortie-item"><span class="ef-sortie-num">${s.num}</span><span>${s.nom}</span></div>`)
+    .join('');
+
+  // Correspondances (Métro + Bus)
+  const htmlMetro = info.metro.length
+    ? `<div class="ef-corresp-metro"><span class="ef-metro-sm">M</span>` +
+      info.metro.map(m => `<span class="ef-ligne13-sm" style="background:${m.bg}">${m.num}</span>`).join('') +
+      `</div>`
+    : '';
+
+  const htmlBus = info.bus.length
+    ? `<div class="ef-bus-label">BUS</div><div class="ef-bus-grid">` +
+      info.bus.map(b => `<span class="ef-bus-badge" style="background:${b.bg};color:${b.color};">${b.num}</span>`).join('') +
+      `</div>`
+    : '';
+
+  elCorresp.innerHTML = (htmlMetro || htmlBus)
+    ? htmlMetro + htmlBus
+    : '<span style="font-size:24px;font-weight:600;">Aucune correspondance directe</span>';
+
+  // À proximité
+  elProx.textContent = info.proximite;
+}
+
+afficherInfosStation();

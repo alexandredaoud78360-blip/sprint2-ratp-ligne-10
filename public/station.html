@@ -28,14 +28,7 @@
           <span class="ef-fleche">←</span>
           <span class="ef-sortie-titre">Sortie</span>
         </div>
-        <div class="ef-sortie-item">
-          <span class="ef-sortie-num">3</span>
-          <span>Place Léon-Paul Fargue</span>
-        </div>
-        <div class="ef-sortie-item">
-          <span class="ef-sortie-num">4</span>
-          <span>Boulevard du Montparnasse</span>
-        </div>
+        <div id="sorties-gauche"></div>
       </div>
 
       <div class="ef-sortie-card">
@@ -43,41 +36,18 @@
           <span class="ef-sortie-titre">Sortie</span>
           <span class="ef-fleche">↗</span>
         </div>
-        <div class="ef-sortie-item">
-          <span class="ef-sortie-num">1</span>
-          <span>Boulevard des Invalides</span>
-        </div>
-        <div class="ef-sortie-item">
-          <span class="ef-sortie-num">2</span>
-          <span>Rue de Sèvres</span>
-        </div>
+        <div id="sorties-droite"></div>
       </div>
     </section>
 
     <section class="ef-corresp-zone">
       <h2 class="ef-corresp-titre">Correspondances</h2>
-      <div class="ef-corresp-row">
-        <div class="ef-corresp-metro">
-          <span class="ef-metro-sm">M</span>
-          <span class="ef-ligne13-sm">13</span>
-        </div>
-
-        <div class="ef-bus-label">BUS</div>
-
-        <div class="ef-bus-grid">
-          <span class="ef-bus-badge" style="background:#f59cb4;color:#060e1d;">28</span>
-          <span class="ef-bus-badge" style="background:#9d9b3b;color:#fff;">32</span>
-          <span class="ef-bus-badge" style="background:#ec8847;color:#060e1d;">70</span>
-          <span class="ef-bus-badge" style="background:#e2231a;color:#fff;">86</span>
-          <span class="ef-bus-badge" style="background:#7ccad8;color:#060e1d;">89</span>
-          <span class="ef-bus-badge" style="background:#ffcd00;color:#060e1d;">92</span>
-        </div>
-      </div>
+      <div id="correspondances-liste" class="ef-corresp-row"></div>
     </section>
 
     <div class="ef-proximite">
       <strong>À proximité :</strong><br />
-      Hôpital Necker - Enfants Malades
+      <span id="proximite-texte">—</span>
     </div>
   </main>
 
