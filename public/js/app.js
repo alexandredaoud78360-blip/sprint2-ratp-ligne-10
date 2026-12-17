@@ -169,6 +169,139 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // Données statiques des sorties, correspondances et lieux à proximité par station
 const INFOS_STATIONS = {
+  'boulogne-pont-de-saint-cloud': {
+    sortiesGauche: [
+      { num: '1', nom: 'Avenue du Maréchal Juin' },
+      { num: '2', nom: 'Route de la Reine' }
+    ],
+    sortiesDroite: [
+      { num: '3', nom: 'Parc de Saint-Cloud' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Parc de Saint-Cloud — Pont de Saint-Cloud'
+  },
+  'boulogne-jean-jaures': {
+    sortiesGauche: [
+      { num: '1', nom: 'Boulevard Jean-Jaurès' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue du Château' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Hôpital Ambroise-Paré — Bois de Boulogne'
+  },
+  'porte-d-auteuil': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place de la Porte d’Auteuil' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Boulevard Murat' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Stade Roland-Garros — Hippodrome d’Auteuil'
+  },
+  'michel-ange-molitor': {
+    sortiesGauche: [
+      { num: '1', nom: 'Rue Molitor' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Michel-Ange' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Piscine Molitor — Lycée Jean-de-la-Fontaine'
+  },
+  'chardon-lagache': {
+    sortiesGauche: [
+      { num: '1', nom: 'Rue Chardon-Lagache' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Avenue de Versailles' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Hôpital Sainte-Périne'
+  },
+  'mirabeau': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place de Barcelone' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Mirabeau' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Pont Mirabeau — Quais de Seine'
+  },
+  'michel-ange-auteuil': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place Jean-Lorrain' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue d’Auteuil' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Quartier d’Auteuil — Parc Sainte-Périne'
+  },
+  'eglise-d-auteuil': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place de l’Église d’Auteuil' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Wilhem' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Église Notre-Dame d’Auteuil'
+  },
+  'javel-andre-citroen': {
+    sortiesGauche: [
+      { num: '1', nom: 'Avenue Émile Zola' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue de la Convention' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Parc André-Citroën — Quais de Javel'
+  },
+  'charles-michels': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place Charles-Michels' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue des Entrepreneurs' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Centre commercial Beaugrenelle'
+  },
+  'avenue-emile-zola': {
+    sortiesGauche: [
+      { num: '1', nom: 'Avenue Émile Zola' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue du Commerce' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Rue du Commerce'
+  },
+  'la-motte-picquet-grenelle': {
+    sortiesGauche: [
+      { num: '1', nom: 'Avenue de la Motte-Picquet' },
+      { num: '2', nom: 'Rue du Commerce' }
+    ],
+    sortiesDroite: [
+      { num: '3', nom: 'Boulevard de Grenelle' },
+      { num: '4', nom: 'Avenue de Suffren' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Champ-de-Mars — École Militaire'
+  },
+  'segur': {
+    sortiesGauche: [
+      { num: '1', nom: 'Avenue de Ségur' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Avenue de Suffren' }
+    ],
+    metro: [], bus: [],
+    proximite: 'UNESCO — Avenue de Breteuil'
+  },
   'duroc': {
     sortiesGauche: [
       { num: '3', nom: 'Place Léon-Paul Fargue' },
@@ -179,32 +312,103 @@ const INFOS_STATIONS = {
       { num: '2', nom: 'Rue de Sèvres' }
     ],
     metro: [{ num: '13', bg: '#6ec4e8' }],
-    bus: [
-      { num: '28', bg: '#f59cb4', color: '#060e1d' },
-      { num: '32', bg: '#9d9b3b', color: '#fff' },
-      { num: '70', bg: '#ec8847', color: '#060e1d' },
-      { num: '86', bg: '#e2231a', color: '#fff' },
-      { num: '89', bg: '#7ccad8', color: '#060e1d' },
-      { num: '92', bg: '#ffcd00', color: '#060e1d' }
-    ],
+    bus: [],
     proximite: 'Hôpital Necker - Enfants Malades'
   },
-  'mirabeau': {
+  'vaneau': {
     sortiesGauche: [
-      { num: '1', nom: 'Place de Barcelone' }
+      { num: '1', nom: 'Rue Vaneau' }
     ],
     sortiesDroite: [
-      { num: '2', nom: 'Rue Mirabeau' }
+      { num: '2', nom: 'Rue de Sèvres' }
     ],
-    metro: [],
-    bus: [
-      { num: '22', bg: '#9d9b3b', color: '#fff' },
-      { num: '62', bg: '#f59cb4', color: '#060e1d' },
-      { num: '72', bg: '#e2231a', color: '#fff' }
+    metro: [], bus: [],
+    proximite: 'Hôpital Laennec'
+  },
+  'sevres-babylone': {
+    sortiesGauche: [
+      { num: '1', nom: 'Square Boucicaut' },
+      { num: '2', nom: 'Boulevard Raspail' }
     ],
-    proximite: 'Pont Mirabeau — Quais de Seine'
+    sortiesDroite: [
+      { num: '3', nom: 'Rue de Sèvres' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Le Bon Marché — La Grande Épicerie'
+  },
+  'mabillon': {
+    sortiesGauche: [
+      { num: '1', nom: 'Boulevard Saint-Germain' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue du Four' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Marché Saint-Germain — Saint-Sulpice'
+  },
+  'odeon': {
+    sortiesGauche: [
+      { num: '1', nom: 'Carrefour de l’Odéon' },
+      { num: '2', nom: 'Boulevard Saint-Germain' }
+    ],
+    sortiesDroite: [
+      { num: '3', nom: 'Rue de l’École de Médecine' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Théâtre de l’Odéon — Jardin du Luxembourg'
+  },
+  'cluny-la-sorbonne': {
+    sortiesGauche: [
+      { num: '1', nom: 'Boulevard Saint-Michel' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Saint-Jacques' }
+    ],
+    metro: [], bus: [],
+    proximite: 'La Sorbonne — Musée de Cluny'
+  },
+  'maubert-mutualite': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place Maubert' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Monge' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Maison de la Mutualité — Panthéon'
+  },
+  'cardinal-lemoine': {
+    sortiesGauche: [
+      { num: '1', nom: 'Rue du Cardinal Lemoine' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Monge' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Institut du Monde Arabe — Arènes de Lutèce'
+  },
+  'jussieu': {
+    sortiesGauche: [
+      { num: '1', nom: 'Place Jussieu' }
+    ],
+    sortiesDroite: [
+      { num: '2', nom: 'Rue Linné' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Sorbonne Université — Jardin des Plantes'
+  },
+  'gare-d-austerlitz': {
+    sortiesGauche: [
+      { num: '1', nom: 'Boulevard de l’Hôpital' },
+      { num: '2', nom: 'Quai d’Austerlitz' }
+    ],
+    sortiesDroite: [
+      { num: '3', nom: 'Jardin des Plantes' },
+      { num: '4', nom: 'Grandes Lignes SNCF' }
+    ],
+    metro: [], bus: [],
+    proximite: 'Gare d’Austerlitz — Hôpital de la Pitié-Salpêtrière'
   }
-  // Tu peux ajouter les autres stations exactement sur le même modèle
 };
 
 async function afficherInfosStation() {

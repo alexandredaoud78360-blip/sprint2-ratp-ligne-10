@@ -466,3 +466,81 @@ body {
   font-size: 14px;
   font-weight: 600;
 }
+/* ===== Écran Accueil ===== */
+.ef-accueil-main {
+  flex: 1;
+  background: #060e1d;
+  color: #ffffff;
+  padding: 40px 48px 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+}
+
+.ef-accueil-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 620px;
+}
+
+.ef-accueil-label {
+  font-size: 22px;
+  font-weight: 700;
+  color: #d9a734;
+}
+
+.ef-accueil-select {
+  font-size: 22px;
+  font-weight: 600;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 3px solid #d9a734;
+  background: #ffffff;
+  color: #060e1d;
+  cursor: pointer;
+}
+
+.ef-accueil-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.ef-accueil-btn {
+  background: #0044b5;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.ef-accueil-btn:hover {
+  transform: translateY(-3px);
+  opacity: 0.95;
+}
+
+.ef-accueil-btn-jaune {
+  background: #d9a734;
+  color: #060e1d;
+}
+
+.ef-accueil-tag {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.ef-accueil-btn strong {
+  font-size: 30px;
+}
+
+.ef-accueil-btn span:last-child {
+  font-size: 18px;
+}
