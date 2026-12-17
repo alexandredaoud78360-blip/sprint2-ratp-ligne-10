@@ -112,3 +112,59 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.body.appendChild(nav);
 });
+// Injection automatique de la barre de navigation + sélecteur de station
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const stationActuelle = params.get("station") || "";
+  const suffix = stationActuelle ? `?station=${encodeURIComponent(stationActuelle)}` : "";
+  const pageActuelle = window.location.pathname.split("/").pop() || "index.html";
+
+  const nav = document.createElement("nav");
+  nav.className = "nav-ecrans";
+
+  // 1. Liens vers les écrans
+  const liens = [
+    { href: `index.html${suffix}`, label: "Accueil", page: "index.html" },
+    { href: `quai-a.html${suffix}`, label: "Quai A", page: "quai-a.html" },
+    { href: `quai-b.html${suffix}`, label: "Quai B", page: "quai-b.html" },
+    { href: `ligne.html${suffix}`, label: "Ligne", page: "ligne.html" },
+    { href: `station.html${suffix}`, label: "Station", page: "station.html" }
+  ];
+
+  nav.innerHTML = liens
+    .map(l => `<a href="${l.href}" class="${pageActuelle === l.page ? "actif" : ""}">${l.label}</a>`)
+    .join("");
+
+  // 2. Menu déroulant pour changer de station (utilise la liste de stations.js si dispo)
+  const listeStations = typeof STATIONS !== "undefined" ? STATIONS : [];
+  if (listeStations.length > 0) {
+    const select = document.createElement("select");
+    select.className = "nav-select-station";
+    select.setAttribute("aria-label", "Choisir une station");
+
+    select.innerHTML =
+      `<option value="">— Station —</option>` +
+      listeStations
+        .map(s => {
+          const val = s.slug || s.id || s.nom;
+          const label = s.nom || s.name || val;
+          return `<option value="${val}" ${stationActuelle === val ? "selected" : ""}>${label}</option>`;
+        })
+        .join("");
+
+    select.addEventListener("change", (e) => {
+      const nouvelleStation = e.target.value;
+      const url = new URL(window.location.href);
+      if (nouvelleStation) {
+        url.searchParams.set("station", nouvelleStation);
+      } else {
+        url.searchParams.delete("station");
+      }
+      window.location.href = url.toString();
+    });
+
+    nav.appendChild(select);
+  }
+
+  document.body.appendChild(nav);
+});
