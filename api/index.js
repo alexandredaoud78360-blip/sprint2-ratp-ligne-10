@@ -115,7 +115,7 @@ app.get('/api/station', async (req, res) => {
   }
 });
 
-// 2. État du trafic Ligne 10 : GET /api/trafic
+// 2. État du trafic Ligne 10 via Navitia v2 line_reports : GET /api/trafic
 app.get('/api/trafic', async (req, res) => {
   const apiKey = process.env.PRIM_API_KEY;
   if (!apiKey) {
@@ -123,7 +123,7 @@ app.get('/api/trafic', async (req, res) => {
   }
 
   try {
-    const url = 'https://prim.iledefrance-mobilites.fr/marketplace/general-message?LineRef=STIF%3ALine%3A%3AC01380%3A';
+    const url = 'https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/lines/line%3AIDFM%3AC01380/line_reports';
     const response = await fetch(url, {
       headers: {
         'Accept': 'application/json',
@@ -136,10 +136,11 @@ app.get('/api/trafic', async (req, res) => {
     }
 
     const data = await response.json();
-    const infos = data?.Siri?.ServiceDelivery?.GeneralMessageDelivery?.[0]?.InfoMessage || [];
+    const disruptions = data.disruptions || [];
+    const actives = disruptions.filter(d => d.status === 'active');
 
-    const perturbations = infos.map(info => ({
-      titre: info?.Content?.Message?.[0]?.MessageText?.value || 'Perturbation en cours sur la Ligne 10.'
+    const perturbations = actives.map(d => ({
+      titre: d.messages?.[0]?.text || 'Perturbation en cours sur la Ligne 10.'
     }));
 
     res.json({
