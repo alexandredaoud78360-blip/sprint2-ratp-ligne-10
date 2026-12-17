@@ -14,10 +14,29 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // Table de correspondance entre tes slugs et les identifiants IDFM (MonitoringRef)
 const STOP_IDS = {
-  'jussieu': 'STIF:StopArea:SP:46348:',
+  'boulogne-pont-de-saint-cloud': 'STIF:StopArea:SP:46214:',
+  'boulogne-jean-jaures': 'STIF:StopArea:SP:46215:',
+  'porte-d-auteuil': 'STIF:StopArea:SP:46380:',
+  'michel-ange-molitor': 'STIF:StopArea:SP:46381:',
+  'chardon-lagache': 'STIF:StopArea:SP:46382:',
+  'mirabeau': 'STIF:StopArea:SP:46383:',
+  'michel-ange-auteuil': 'STIF:StopArea:SP:46384:',
+  'eglise-d-auteuil': 'STIF:StopArea:SP:46385:',
+  'javel-andre-citroen': 'STIF:StopArea:SP:46386:',
+  'charles-michels': 'STIF:StopArea:SP:46387:',
+  'avenue-emile-zola': 'STIF:StopArea:SP:46388:',
+  'la-motte-picquet-grenelle': 'STIF:StopArea:SP:46389:',
+  'segur': 'STIF:StopArea:SP:46390:',
+  'duroc': 'STIF:StopArea:SP:46391:',
+  'vaneau': 'STIF:StopArea:SP:46392:',
+  'sevres-babylone': 'STIF:StopArea:SP:46393:',
+  'mabillon': 'STIF:StopArea:SP:46394:',
   'odeon': 'STIF:StopArea:SP:47066:',
-  'gare-d-austerlitz': 'STIF:StopArea:SP:47879:',
-  'boulogne-pont-de-saint-cloud': 'STIF:StopArea:SP:46214:'
+  'cluny-la-sorbonne': 'STIF:StopArea:SP:46349:',
+  'maubert-mutualite': 'STIF:StopArea:SP:46350:',
+  'cardinal-lemoine': 'STIF:StopArea:SP:46351:',
+  'jussieu': 'STIF:StopArea:SP:46348:',
+  'gare-d-austerlitz': 'STIF:StopArea:SP:47879:'
 };
 
 function calculerMinutes(isoTime) {
