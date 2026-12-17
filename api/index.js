@@ -85,7 +85,7 @@ app.get('/api/station', async (req, res) => {
       let isoTime = null;
       if (rawDate && rawDate.length >= 15) {
         isoTime = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T${rawDate.slice(9, 11)}:${rawDate.slice(11, 13)}:${rawDate.slice(13, 15)}`;
-      }
+       isoTime = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T${rawDate.slice(9, 11)}:${rawDate.slice(11, 13)}:${rawDate.slice(13, 15)}+01:00`;}
 
       const item = {
         destination: dest,
