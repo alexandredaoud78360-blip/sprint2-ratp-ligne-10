@@ -157,3 +157,162 @@ footer {
 .nav-select-station:focus {
   border-color: #c9910d;
 }
+/* ===== Écran Quai (Maquette Desktop - 2) ===== */
+.ecran-quai-v2 {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Parisine", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #ffffff;
+  color: #060e1d;
+}
+
+/* Header */
+.q2-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 48px;
+  background: #ffffff;
+  border-bottom: 4px solid #060e1d;
+}
+
+.q2-header-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.q2-pastilles {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.q2-metro {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 6px solid #060e1d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 700;
+  color: #060e1d;
+  box-sizing: border-box;
+}
+
+.q2-ligne10 {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #c9910d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-weight: 700;
+  color: #060e1d;
+}
+
+.q2-station {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 700;
+  color: #060e1d;
+}
+
+.q2-horloge {
+  background: #060e1d;
+  color: #ffffff;
+  font-size: 40px;
+  font-weight: 700;
+  padding: 12px 28px;
+  letter-spacing: 2px;
+}
+
+/* Main 2 colonnes */
+.q2-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+}
+
+.q2-passages {
+  background: #060e1d;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 40px;
+}
+
+.q2-passage-bloc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.q2-label {
+  font-size: 32px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.q2-temps {
+  font-size: 190px;
+  font-weight: 700;
+  line-height: 0.95;
+  color: #ffcd00;
+}
+
+.q2-unite {
+  font-size: 36px;
+  font-weight: 600;
+  color: #ffcd00;
+}
+
+.q2-separateur {
+  width: 6px;
+  height: 260px;
+  background: #ffffff;
+}
+
+/* Info trafic */
+.q2-trafic {
+  background: #ffffff;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.q2-trafic-badge {
+  border: 3px solid #060e1d;
+  padding: 8px 20px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #060e1d;
+}
+
+.q2-trafic-texte {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #060e1d;
+}
+
+/* Footer jaune */
+.q2-footer {
+  background: #c9910d;
+  color: #060e1d;
+  text-align: center;
+  padding: 16px 32px;
+  font-size: 16px;
+  font-weight: 600;
+}
