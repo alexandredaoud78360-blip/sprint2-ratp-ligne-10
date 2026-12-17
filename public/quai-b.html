@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quai A — Ligne 10</title>
+  <title>Quai B — Ligne 10</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="ecran-final">
@@ -15,7 +15,10 @@
         <span class="ef-metro">M</span>
         <span class="ef-ligne10">10</span>
       </div>
-      <h1 id="nom-station" class="ef-station">Duroc</h1>
+      <div>
+        <h1 id="nom-station" class="ef-station">Duroc</h1>
+        <p class="direction-quai">Direction &rarr; Gare d'Austerlitz</p>
+      </div>
     </div>
     <div class="ef-header-sep"></div>
     <div id="horloge" class="ef-horloge">--:--</div>
@@ -34,6 +37,10 @@
       <span id="temps-2" class="ef-quai-temps ef-quai-temps-2">--</span>
     </div>
   </main>
+
+  <div id="bandeau-trafic" class="bandeau-trafic normal">
+    Chargement de l'état du trafic...
+  </div>
 
   <footer class="ef-footer">
     Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
