@@ -48,48 +48,48 @@ function calculerMinutes(isoTime) {
 }
 
 // 1. Passages en temps réel : GET /api/station?slug=jussieu
+// 1. Passages en temps réel via Navitia v2 : GET /api/station?slug=michel-ange-molitor
 app.get('/api/station', async (req, res) => {
   const slug = req.query.slug || 'jussieu';
-  const monitoringRef = STOP_IDS[slug];
+  const apiKey = process.env.PRIM_API_KEY;
 
-  if (!monitoringRef || !process.env.PRIM_API_KEY) {
-    return res.status(400).json({
-      error: 'Clé PRIM_API_KEY manquante dans .env ou slug non mappé',
-      slug
-    });
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Clé PRIM_API_KEY manquante.' });
   }
 
-  const url = `https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=${encodeURIComponent(monitoringRef)}`;
-
   try {
-    const response = await fetch(url, {
-      headers: {
-        'Accept': 'application/json',
-        'apikey': process.env.PRIM_API_KEY
-      }
-    });
+    // 1. On trouve le vrai identifiant officiel de la station (stop_area)
+    const query = encodeURIComponent(slug.replace(/-/g, ' '));
+    const urlPlaces = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/places?q=${query}&type[]=stop_area&count=1`;
+    const resPlaces = await fetch(urlPlaces, { headers: { apikey: apiKey } });
+    if (!resPlaces.ok) throw new Error(`Erreur Navitia places HTTP ${resPlaces.status}`);
+    const dataPlaces = await resPlaces.json();
 
-    if (!response.ok) {
-      throw new Error(`Erreur PRIM HTTP ${response.status}`);
+    const stopAreaId = dataPlaces?.places?.[0]?.stop_area?.id;
+    if (!stopAreaId) {
+      throw new Error(`Station introuvable dans Navitia : ${slug}`);
     }
 
-    const data = await response.json();
-    const visites = data?.Siri?.ServiceDelivery?.StopMonitoringDelivery?.[0]?.MonitoredStopVisit || [];
-
-    const passagesLigne10 = visites.filter(v =>
-      v.MonitoredVehicleJourney?.LineRef?.value?.includes('C01380')
-    );
+    // 2. On récupère les prochains départs temps réel de la Ligne 10 (C01380)
+    const urlDepartures = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/stop_areas/${encodeURIComponent(stopAreaId)}/lines/line%3AIDFM%3AC01380/departures?count=10`;
+    const resDep = await fetch(urlDepartures, { headers: { apikey: apiKey } });
+    if (!resDep.ok) throw new Error(`Erreur Navitia departures HTTP ${resDep.status}`);
+    const dataDep = await resDep.json();
 
     const directionA = [];
     const directionB = [];
 
-    passagesLigne10.forEach(visit => {
-      const journey = visit.MonitoredVehicleJourney;
-      const dest = journey?.DestinationName?.[0]?.value || '';
-      const heureAttendue = journey?.MonitoredCall?.ExpectedDepartureTime || journey?.MonitoredCall?.ExpectedArrivalTime;
+    (dataDep.departures || []).forEach(dep => {
+      const dest = dep?.display_informations?.direction || '';
+      const rawDate = dep?.stop_date_time?.departure_date_time; // format YYYYMMDDTHHMMSS
+      let isoTime = null;
+      if (rawDate && rawDate.length >= 15) {
+        isoTime = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}T${rawDate.slice(9, 11)}:${rawDate.slice(11, 13)}:${rawDate.slice(13, 15)}`;
+      }
+
       const item = {
         destination: dest,
-        attente: calculerMinutes(heureAttendue)
+        attente: calculerMinutes(isoTime)
       };
 
       if (dest.toLowerCase().includes('boulogne')) {
@@ -101,7 +101,7 @@ app.get('/api/station', async (req, res) => {
 
     res.json({
       station: slug,
-      source: 'PRIM_LIVE',
+      source: 'PRIM_NAVITIA_LIVE',
       directionA: directionA.slice(0, 2),
       directionB: directionB.slice(0, 2),
       trafic: {
@@ -111,6 +111,7 @@ app.get('/api/station', async (req, res) => {
       }
     });
   } catch (err) {
+    console.error('Erreur /api/station :', err);
     res.status(502).json({ error: err.message });
   }
 });
