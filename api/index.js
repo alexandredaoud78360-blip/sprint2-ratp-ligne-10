@@ -28,7 +28,7 @@ function calculerMinutes(isoTime) {
   return `${min} min`;
 }
 
-// Endpoint appelé par ton front : GET /api/station?slug=jussieu
+// 1. Passages en temps réel : GET /api/station?slug=jussieu
 app.get('/api/station', async (req, res) => {
   const slug = req.query.slug || 'jussieu';
   const monitoringRef = STOP_IDS[slug];
@@ -96,6 +96,102 @@ app.get('/api/station', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Serveur lancé sur http://localhost:${PORT}`);
+// 2. État du trafic Ligne 10 : GET /api/trafic
+app.get('/api/trafic', async (req, res) => {
+  const apiKey = process.env.PRIM_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Clé PRIM_API_KEY manquante.' });
+  }
+
+  try {
+    const url = 'https://prim.iledefrance-mobilites.fr/marketplace/general-message?LineRef=STIF%3ALine%3A%3AC01380%3A';
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        'apikey': apiKey
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Erreur PRIM trafic HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const infos = data?.Siri?.ServiceDelivery?.GeneralMessageDelivery?.[0]?.InfoMessage || [];
+
+    const perturbations = infos.map(info => ({
+      titre: info?.Content?.Message?.[0]?.MessageText?.value || 'Perturbation en cours sur la Ligne 10.'
+    }));
+
+    res.json({
+      ligne: 'M10',
+      etat: perturbations.length > 0 ? 'perturbe' : 'normal',
+      perturbations
+    });
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
 });
+
+// 3. Correspondances (Métro / Bus) via Navitia v2 : GET /api/correspondances?slug=odeon
+app.get('/api/correspondances', async (req, res) => {
+  const slug = req.query.slug || 'boulogne-pont-de-saint-cloud';
+  const apiKey = process.env.PRIM_API_KEY;
+
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Clé PRIM_API_KEY manquante.' });
+  }
+
+  try {
+    const query = encodeURIComponent(slug.replace(/-/g, ' '));
+    const urlPlaces = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/places?q=${query}&type[]=stop_area&count=1`;
+
+    const resPlaces = await fetch(urlPlaces, { headers: { apikey: apiKey } });
+    if (!resPlaces.ok) throw new Error('Erreur recherche station Navitia');
+    const dataPlaces = await resPlaces.json();
+
+    const stopAreaId = dataPlaces?.places?.[0]?.stop_area?.id;
+    if (!stopAreaId) {
+      return res.json({ metro: [], bus: [] });
+    }
+
+    const urlLines = `https://prim.iledefrance-mobilites.fr/marketplace/v2/navitia/stop_areas/${encodeURIComponent(stopAreaId)}/lines?count=50`;
+    const resLines = await fetch(urlLines, { headers: { apikey: apiKey } });
+    if (!resLines.ok) throw new Error('Erreur récupération lignes Navitia');
+    const dataLines = await resLines.json();
+
+    const metro = [];
+    const bus = [];
+    const dejaVu = new Set();
+
+    (dataLines.lines || []).forEach(ligne => {
+      const mode = (ligne.physical_modes?.[0]?.id || '').toLowerCase();
+      const code = ligne.code;
+      const bg = ligne.color ? `#${ligne.color}` : '#6ec4e8';
+      const color = ligne.text_color ? `#${ligne.text_color}` : '#060e1d';
+
+      if (!code || code === '10' || dejaVu.has(`${mode}-${code}`)) return;
+      dejaVu.add(`${mode}-${code}`);
+
+      if (mode.includes('metro')) {
+        metro.push({ num: code, bg, color });
+      } else if (mode.includes('bus')) {
+        bus.push({ num: code, bg, color });
+      }
+    });
+
+    res.json({ metro, bus: bus.slice(0, 9) });
+  } catch (err) {
+    console.error('Erreur /api/correspondances :', err);
+    res.status(500).json({ error: 'Impossible de charger les correspondances.' });
+  }
+});
+
+// En local on démarre le serveur, sur Vercel on exporte l'app
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Serveur lancé sur http://localhost:${PORT}`);
+  });
+}
+
+export default app;
