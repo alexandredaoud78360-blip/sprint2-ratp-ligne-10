@@ -4,11 +4,14 @@
 Application web d'information voyageurs en temps réel pour la **Ligne 10 du métro parisien** (*Boulogne – Pont de Saint-Cloud ↔ Gare d'Austerlitz*), conçue pour être lisible à 5 mètres et accessible en ligne.
 
 ## ✨ Fonctionnalités (écrans disponibles)
-* **Accueil (`index.html`)** : accès rapide aux écrans et sélection d'une des 23 stations.
-* **Quai A (`quai-a.html`)** : prochains passages en temps réel direction *Boulogne – Pont de Saint-Cloud*.
-* **Quai B (`quai-b.html`)** : prochains passages en temps réel direction *Gare d'Austerlitz*.
-* **Ligne & Info trafic (`ligne.html`)** : plan de la Ligne 10 et perturbations en direct.
-* **Station & Sorties (`station.html`)** : sorties numérotées, lieux à proximité et correspondances métro/bus.
+- **Accueil (`index.html`)** : accès rapide aux écrans et sélection d'une des 23 stations.
+- **Quai A (`quai-a.html`)** : prochains passages en temps réel direction *Boulogne – Pont de Saint-Cloud*.
+- **Quai B (`quai-b.html`)** : prochains passages en temps réel direction *Gare d'Austerlitz*.
+- **Ligne & Info trafic (`ligne.html`)** : plan de la Ligne 10 et perturbations en direct.
+- **Station & Sorties (`station.html`)** : sorties numérotées, lieux à proximité et correspondances métro/bus.
+
+## Note sur les quotas API (HTTP 429)
+L'API Île-de-France Mobilités (PRIM / Navitia) impose une limite de requêtes. En cas de dépassement temporaire (`HTTP 429` / `502`), l'interface bascule proprement sur un état de repli (*« Info trafic indisponible »*) sans bloquer l'affichage. Les appels redondants à `/places` ont été supprimés au profit du dictionnaire local `STOP_IDS` afin de diviser le volume de requêtes par deux.
 
 Toutes les pages acceptent le paramètre d'URL `?station=<slug>` (ex. `?station=odeon`, `?station=porte-d-auteuil`) ou le sélecteur en bas d'écran.
 
@@ -33,8 +36,7 @@ flowchart TB
     end
 
     subgraph API ["🌐 APIs officielles IDFM (avec clé secrète PRIM_API_KEY)"]
-        N1["Navitia v2 : /places<br/>(Trouve l'ID officiel de la station)"]
-        N2["Navitia v2 : /departures<br/>(Prochains départs Ligne 10)"]
+        N2["Navitia v2 : /departures<br/>(Prochains départs Ligne 10 via STOP_IDS)"]
         N3["Navitia v2 : /lines<br/>(Correspondances & couleurs)"]
         P1["PRIM SIRI Lite : /general-message<br/>(Perturbations C01380)"]
     end
@@ -47,8 +49,7 @@ flowchart TB
     F -->|"2. fetch /api/trafic"| R2
     F -->|"2. fetch /api/correspondances?slug=..."| R3
 
-    R1 -->|"3. Ajoute PRIM_API_KEY"| N1
-    N1 -->|"stop_area.id"| N2
+    R1 -->|"3. Ajoute PRIM_API_KEY + STOP_IDS"| N2
     R2 -->|"3. Ajoute PRIM_API_KEY"| P1
     R3 -->|"3. Ajoute PRIM_API_KEY"| N3
 
