@@ -584,3 +584,17 @@ body {
   color: #fca5a5;
   border: 1px solid rgba(248, 113, 113, 0.5);
 }
+/* Alignement du chiffre + petit "min" à côté */
+.ef-quai-temps-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ef-quai-min {
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  font-weight: 500;
+  color: #ffffff;
+  opacity: 0.9;
+}
