@@ -100,6 +100,27 @@ function afficherTrafic(trafic) {
   if (!elTrafic) return;
   elTrafic.textContent = trafic?.detail || 'Trafic normal sur l’ensemble de la Ligne 10.';
 }
+async function chargerTraficEnDirect() {
+  const elTrafic = document.getElementById('alerte-trafic');
+  if (!elTrafic) return;
+
+  try {
+    const res = await fetch('/api/trafic');
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data.etat === 'perturbe' && data.perturbations && data.perturbations.length > 0) {
+      elTrafic.textContent = data.perturbations[0].titre;
+    } else {
+      elTrafic.textContent = "Trafic normal sur l'ensemble de la Ligne 10.";
+    }
+  } catch (err) {
+    console.warn('Impossible de charger /api/trafic', err);
+  }
+}
+
+chargerTraficEnDirect();
+setInterval(chargerTraficEnDirect, 60000);
 
 chargerDonneesStation();
 setInterval(chargerDonneesStation, 30000);
