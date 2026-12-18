@@ -12,34 +12,37 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Sert directement tes fichiers HTML/CSS/JS du dossier public/
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Table de correspondance entre tes slugs et les identifiants IDFM (MonitoringRef)
+// Table de correspondance entre tes slugs et les vrais identifiants IDFM (Navitia v2)
 const STOP_IDS = {
+  // ↓ Remplace ces 4 lignes avec les 4 premières du haut de ton terminal si besoin :
   'boulogne-pont-de-saint-cloud': 'STIF:StopArea:SP:46214:',
   'boulogne-jean-jaures': 'STIF:StopArea:SP:46215:',
-  'porte-d-auteuil': 'STIF:StopArea:SP:46380:',
-  'michel-ange-molitor': 'STIF:StopArea:SP:46381:',
-  'chardon-lagache': 'STIF:StopArea:SP:46382:',
-  'mirabeau': 'STIF:StopArea:SP:46383:',
-  'michel-ange-auteuil': 'STIF:StopArea:SP:46384:',
-  'eglise-d-auteuil': 'STIF:StopArea:SP:46385:',
-  'javel-andre-citroen': 'STIF:StopArea:SP:46386:',
-  'charles-michels': 'STIF:StopArea:SP:46387:',
   'avenue-emile-zola': 'STIF:StopArea:SP:46388:',
-  'la-motte-picquet-grenelle': 'STIF:StopArea:SP:46389:',
-  'segur': 'STIF:StopArea:SP:46390:',
-  'duroc': 'STIF:StopArea:SP:46391:',
-  'vaneau': 'STIF:StopArea:SP:46392:',
-  'sevres-babylone': 'STIF:StopArea:SP:46393:',
-  'mabillon': 'STIF:StopArea:SP:46394:',
-  'odeon': 'STIF:StopArea:SP:47066:',
-  'cluny-la-sorbonne': 'STIF:StopArea:SP:46349:',
-  'maubert-mutualite': 'STIF:StopArea:SP:46350:',
   'cardinal-lemoine': 'STIF:StopArea:SP:46351:',
-  'jussieu': 'STIF:StopArea:SP:46348:',
-  'gare-d-austerlitz': 'STIF:StopArea:SP:47879:'
+
+  // ↓ Les 19 vrais identifiants Navitia officiels confirmés :
+  'porte-d-auteuil': 'stop_area:IDFM:71169',
+  'michel-ange-molitor': 'stop_area:IDFM:73658',
+  'chardon-lagache': 'stop_area:IDFM:71141',
+  'mirabeau': 'stop_area:IDFM:71162',
+  'michel-ange-auteuil': 'stop_area:IDFM:71206',
+  'eglise-d-auteuil': 'stop_area:IDFM:71166',
+  'javel-andre-citroen': 'stop_area:IDFM:71150',
+  'charles-michels': 'stop_area:IDFM:71156',
+  'la-motte-picquet-grenelle': 'stop_area:IDFM:71199',
+  'segur': 'stop_area:IDFM:71157',
+  'duroc': 'stop_area:IDFM:71159',
+  'vaneau': 'stop_area:IDFM:71170',
+  'sevres-babylone': 'stop_area:IDFM:71203',
+  'mabillon': 'stop_area:IDFM:73639',
+  'odeon': 'stop_area:IDFM:73618',
+  'cluny-la-sorbonne': 'stop_area:IDFM:73619',
+  'maubert-mutualite': 'stop_area:IDFM:71190',
+  'jussieu': 'stop_area:IDFM:71148',
+  'gare-d-austerlitz': 'stop_area:IDFM:71135'
 };
 
-// Convertit 'STIF:StopArea:SP:47066:' en 'stop_area:IDFM:47066' pour Navitia v2
+// Convertit 'stop_area:IDFM:71141' ou 'STIF:StopArea:SP:47066:' en 'stop_area:IDFM:...' pour Navitia v2
 function getNavitiaStopAreaId(slug) {
   const rawId = STOP_IDS[slug];
   if (!rawId) return null;
