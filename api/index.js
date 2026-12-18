@@ -12,15 +12,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Sert directement tes fichiers HTML/CSS/JS du dossier public/
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Table de correspondance entre tes slugs et les vrais identifiants IDFM (Navitia v2)
+// Table de correspondance entre tes slugs et les 23 vrais identifiants IDFM (Navitia v2)
 const STOP_IDS = {
-  // ↓ Remplace ces 4 lignes avec les 4 premières du haut de ton terminal si besoin :
-  'boulogne-pont-de-saint-cloud': 'STIF:StopArea:SP:46214:',
-  'boulogne-jean-jaures': 'STIF:StopArea:SP:46215:',
-  'avenue-emile-zola': 'STIF:StopArea:SP:46388:',
-  'cardinal-lemoine': 'STIF:StopArea:SP:46351:',
-
-  // ↓ Les 19 vrais identifiants Navitia officiels confirmés :
+  'boulogne-pont-de-saint-cloud': 'stop_area:IDFM:70721',
+  'boulogne-jean-jaures': 'stop_area:IDFM:71147',
+  'avenue-emile-zola': 'stop_area:IDFM:71158',
+  'cardinal-lemoine': 'stop_area:IDFM:71153',
   'porte-d-auteuil': 'stop_area:IDFM:71169',
   'michel-ange-molitor': 'stop_area:IDFM:73658',
   'chardon-lagache': 'stop_area:IDFM:71141',
@@ -42,7 +39,7 @@ const STOP_IDS = {
   'gare-d-austerlitz': 'stop_area:IDFM:71135'
 };
 
-// Convertit 'stop_area:IDFM:71141' ou 'STIF:StopArea:SP:47066:' en 'stop_area:IDFM:...' pour Navitia v2
+// Convertit 'stop_area:IDFM:71141' en 'stop_area:IDFM:71141' pour Navitia v2
 function getNavitiaStopAreaId(slug) {
   const rawId = STOP_IDS[slug];
   if (!rawId) return null;
