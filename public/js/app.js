@@ -27,15 +27,27 @@ function afficherPassages(liste, indisponible = false) {
     || (pageQuaiB && stationActuelle.sens === 'boulogne-only');
   const premier = document.getElementById('temps-1');
   const second = document.getElementById('temps-2');
-  if (!premier || !second) return;
-  if (nonDesservi) {
-    premier.textContent = '—';
-    second.textContent = '—';
+  if (premier && second) {
+    if (nonDesservi) {
+      premier.textContent = '—';
+      second.textContent = '—';
+    } else {
+      // Aucun horaire de démonstration : "--" signifie qu'aucune donnée fiable n'est disponible.
+      premier.textContent = indisponible ? '--' : (liste[0]?.attente || '--').replace(/\s*min/i, '');
+      second.textContent = indisponible ? '--' : (liste[1]?.attente || '--').replace(/\s*min/i, '');
+    }
     return;
   }
-  // Aucun horaire de démonstration : "--" signifie qu'aucune donnée fiable n'est disponible.
-  premier.textContent = indisponible ? '--' : (liste[0]?.attente || '--').replace(/\s*min/i, '');
-  second.textContent = indisponible ? '--' : (liste[1]?.attente || '--').replace(/\s*min/i, '');
+
+  // Compatibilité avec les anciens écrans qui utilisent des pastilles "-- min".
+  const pastilles = Array.from(document.querySelectorAll('span, div, p, strong, b')).filter(element =>
+    element.children.length === 0 &&
+    (element.textContent.trim() === '-- min' || element.dataset.pastilleTemps === 'true')
+  );
+  pastilles.forEach((element, index) => {
+    element.dataset.pastilleTemps = 'true';
+    element.textContent = nonDesservi ? 'Non desservi' : (indisponible ? '-- min' : (liste[index]?.attente || '-- min'));
+  });
 }
 
 async function chargerDonneesStation() {
@@ -428,28 +440,3 @@ async function afficherInfosStation() {
 }
 
 afficherInfosStation();
-async function chargerInfoTrafic() {
-  const bandeau = document.getElementById('bandeau-trafic');
-  if (!bandeau) return; // Ne fait rien sur les pages sans bandeau
-
-  try {
-    const res = await fetch('/api/trafic');
-    if (!res.ok) throw new Error('Erreur trafic');
-    const data = await res.json();
-
-    if (data.etat === 'perturbe' && data.perturbations.length > 0) {
-      bandeau.className = 'bandeau-trafic perturbe';
-      bandeau.textContent = `Trafic perturbé : ${data.perturbations[0].titre}`;
-    } else {
-      bandeau.className = 'bandeau-trafic normal';
-      bandeau.textContent = 'Trafic normal sur la Ligne 10';
-    }
-  } catch (err) {
-    bandeau.className = 'bandeau-trafic normal';
-    bandeau.textContent = 'Info trafic indisponible';
-  }
-}
-
-// Lance au chargement, puis rafraîchit toutes les 60 secondes
-chargerInfoTrafic();
-setInterval(chargerInfoTrafic, 60000);
