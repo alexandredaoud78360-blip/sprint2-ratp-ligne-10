@@ -660,3 +660,14 @@ body {
   }
   .ef-footer { padding-bottom: 104px; }
 }
+
+/* Aperçu 3D : écran intégré dans un quai modélisé */
+.embed .nav-ecrans { display: none; }
+.embed .ef-footer { padding-bottom: 12px; }
+.embed body.ecran-final { height: 100vh; min-height: 0; overflow: hidden; }
+.embed .ef-quai-main { min-height: 0; padding: 2vh 24px; }
+.embed .ef-quai-sep { height: 38vh; }
+.embed .ef-quai-temps { font-size: min(21vw, 32vh); }
+.embed .ef-quai-temps-2 { font-size: min(15vw, 23vh); }
+.embed .ef-quai-temps.ef-quai-texte { font-size: min(9vw, 16vh); }
+.embed .bandeau-trafic { margin: 1.5vh auto; flex-shrink: 0; }

@@ -1,5 +1,7 @@
 // Sélection de la station à partir de l'URL.
 const params = new URLSearchParams(window.location.search);
+// Aperçu 3D : la page est intégrée dans un quai modélisé, sans le menu du bas.
+if (params.get('embed')) document.documentElement.classList.add('embed');
 const slugDemande = params.get('station') || 'boulogne-pont-de-saint-cloud';
 const stationActuelle = (typeof STATIONS_LIGNE_10 !== 'undefined'
   ? STATIONS_LIGNE_10.find(station => station.slug === slugDemande) || STATIONS_LIGNE_10[0]
@@ -36,7 +38,7 @@ const quaiActuel = pageQuaiA ? 'A' : (pageQuaiB ? 'B' : null);
 // Écran de quai ouvert pour une station que ce sens ne dessert pas : on bascule sur l'autre quai.
 const mauvaisQuai = pageQuai && !estDesservie(stationActuelle, quaiActuel);
 if (mauvaisQuai) {
-  window.location.replace(`${pageQuaiA ? 'quai-b.html' : 'quai-a.html'}?station=${encodeURIComponent(slug)}`);
+  window.location.replace(`${pageQuaiA ? 'quai-b.html' : 'quai-a.html'}?station=${encodeURIComponent(slug)}${params.get('embed') ? '&embed=1' : ''}`);
 }
 
 // Écrit un temps d'attente : le chiffre seul suivi de "min", ou un texte ("À quai", "--") sans "min".

@@ -1,7 +1,40 @@
 {
   "version": 2,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/quai-a.html",
+      "destination": "/ecrans/quai-a.html",
+      "permanent": false
+    },
+    {
+      "source": "/quai-b.html",
+      "destination": "/ecrans/quai-b.html",
+      "permanent": false
+    },
+    {
+      "source": "/ligne.html",
+      "destination": "/ecrans/ligne.html",
+      "permanent": false
+    },
+    {
+      "source": "/station.html",
+      "destination": "/ecrans/station.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/(.*)", "destination": "/public/$1" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/public/$1"
+    }
   ]
 }

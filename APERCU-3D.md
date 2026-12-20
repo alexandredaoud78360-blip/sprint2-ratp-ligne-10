@@ -1,5 +1,9 @@
-# Version 3D
+# Aperçu 3D des quais
 
-Toute la version 3D est enregistrée dans [apercu-3d](./apercu-3d), avec ses sources, ses écrans et ses tests.
+L'aperçu 3D est la page d'accueil du site : https://sprint2-ratp-ligne-10.vercel.app/
 
-Les instructions pour la lancer et la publier sur Vercel sont dans [DEPLOIEMENT.md](./apercu-3d/DEPLOIEMENT.md). Le site d’origine et son API restent inchangés.
+- `public/index.html`, `public/assets/` : version prête à servir de l'aperçu 3D, produite à partir des sources du dossier `apercu-3d/`.
+- `public/ecrans/` : les écrans d'origine (accueil, quai A, quai B, ligne, station). Les anciennes adresses (`/quai-a.html`, etc.) y renvoient automatiquement.
+- `api/`, `lib/`, `data/` : inchangés, ils fournissent toujours les horaires.
+
+Pour mettre à jour la 3D après une modification des sources : voir `apercu-3d/DEPLOIEMENT.md`.
