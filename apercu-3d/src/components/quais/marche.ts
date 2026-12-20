@@ -9,6 +9,12 @@ import {
 export type Zone = { ecrans: Quai[]; x0: number; x1: number; z0: number; z1: number; depart: { x: number; z: number } };
 export type Obstacle = { x: number; z: number; r: number };
 
+// Les quais sans départ restent dans le décor, jamais dans la navigation voyageur.
+export function quaiAvecEcran(zones: readonly Zone[], direction: Quai): number {
+  const index = zones.findIndex((zone) => zone.ecrans.includes(direction));
+  return index >= 0 ? index : Math.max(0, zones.findIndex((zone) => zone.ecrans.length > 0));
+}
+
 const BORD = 0.45; // on ne s'approche pas plus du bord du quai
 export const RAYON = 0.3; // encombrement du voyageur
 

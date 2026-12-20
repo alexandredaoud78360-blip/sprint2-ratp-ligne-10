@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { disposer } from "@/components/quais/geometrie";
-import { zonesDeMarche, type Zone } from "@/components/quais/marche";
+import { quaiAvecEcran, zonesDeMarche, type Zone } from "@/components/quais/marche";
 import type { Manette as EtatManette } from "@/components/quais/Marche";
 import type { Vue } from "@/components/quais/Scene3D";
 import { QUAIS } from "@/lib/ligne10/quais";
@@ -95,18 +95,15 @@ function Index() {
   const [agrandi, setAgrandi] = useState<Quai | null>(null);
   const [pret, setPret] = useState(false);
   const [vue, setVue] = useState<Vue>("voyageur");
-  const [quai, setQuai] = useState(0);
   const manette = useRef<EtatManette>({ x: 0, y: 0 });
   const actif = useRef<HTMLAnchorElement | null>(null);
   // On arrive sur le premier quai d'où partent des métros.
-  const arrivee = Math.max(0, zones.findIndex((z) => z.ecrans.includes(selection)));
-  const quaiActuel = zones[quai] ? quai : arrivee;
+  const quaiActuel = quaiAvecEcran(zones, selection);
   const zone = zones[quaiActuel];
   useEffect(() => {
     setAgrandi(null);
-    setQuai(arrivee);
     actif.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  }, [station.slug, arrivee]);
+  }, [station.slug, selection]);
 
   const precedente = stations[indexSelection - 1];
   const suivante = stations[indexSelection + 1];
@@ -173,8 +170,8 @@ function Index() {
           {config.courbe && <li>Station en courbe dans la réalité, dessinée droite ici.</li>}
         </ul>
         <div className="mt-3 flex flex-wrap gap-2">
-          {vue === "voyageur" && zones.length > 1 && (
-            <Button size="sm" onClick={() => { const prochain = (quaiActuel + 1) % zones.length; const q = zones[prochain]?.ecrans[0]; if (q) choisirQuai(q); else setQuai(prochain); }}>
+          {vue === "voyageur" && quais.length > 1 && (
+            <Button size="sm" onClick={() => choisirQuai(selection === "A" ? "B" : "A")}>
               <ArrowLeftRight /> Changer de quai
             </Button>
           )}

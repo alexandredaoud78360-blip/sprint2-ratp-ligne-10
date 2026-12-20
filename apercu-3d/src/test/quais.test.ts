@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { disposer, ouvertures } from "@/components/quais/geometrie";
-import { contraindre, zonesDeMarche } from "@/components/quais/marche";
+import { contraindre, quaiAvecEcran, zonesDeMarche } from "@/components/quais/marche";
 import { peupler } from "@/components/quais/voyageurs";
 import { QUAIS } from "@/lib/ligne10/quais";
 
 const plan = (slug: string) => disposer(QUAIS[slug]!.sections);
 
 describe("marche sur les quais", () => {
+  it("arrive sur le quai avec écran, jamais sur le quai sans départ de Porte d’Auteuil", () => {
+    const zones = zonesDeMarche(plan("porte-d-auteuil"));
+    expect(zones.some((z) => z.ecrans.length === 0)).toBe(true);
+    expect(zones[quaiAvecEcran(zones, "A")]!.ecrans).toEqual(["A"]);
+    expect(zones[quaiAvecEcran(zones, "B")]!.ecrans).toEqual(["A"]);
+    for (const config of Object.values(QUAIS)) {
+      const toutes = zonesDeMarche(disposer(config.sections));
+      for (const q of ["A", "B"] as const) expect(toutes[quaiAvecEcran(toutes, q)]!.ecrans.length).toBeGreaterThan(0);
+    }
+  });
   it("propose un quai par quai ouvert, avec ses directions", () => {
     expect(zonesDeMarche(plan("odeon")).map((z) => z.ecrans)).toEqual([["A"], ["B"]]);
     expect(zonesDeMarche(plan("michel-ange-molitor")).map((z) => z.ecrans)).toEqual([["B"]]);
