@@ -1,61 +1,36 @@
 # sprint2-ratp-ligne-10
-# 🚇 Sprint 2 RATP — Affichage dynamique Ligne 10
 
-Application web d'information voyageurs en temps réel pour la **Ligne 10 du métro parisien** (*Boulogne – Pont de Saint-Cloud ↔ Gare d'Austerlitz*), conçue pour être lisible à 5 mètres et accessible en ligne.
+Application web d'information voyageurs pour la ligne 10 du métro parisien.
 
-## ✨ Fonctionnalités (écrans disponibles)
-- **Accueil (`index.html`)** : accès rapide aux écrans et sélection d'une des 23 stations.
-- **Quai A (`quai-a.html`)** : prochains passages en temps réel direction *Boulogne – Pont de Saint-Cloud*.
-- **Quai B (`quai-b.html`)** : prochains passages en temps réel direction *Gare d'Austerlitz*.
-- **Ligne & Info trafic (`ligne.html`)** : plan de la Ligne 10 et perturbations en direct.
-- **Station & Sorties (`station.html`)** : sorties numérotées, lieux à proximité et correspondances métro/bus.
+## Données et API
 
-## Note sur les quotas API (HTTP 429)
-L'API Île-de-France Mobilités (PRIM / Navitia) impose une limite de requêtes. En cas de dépassement temporaire (`HTTP 429` / `502`), l'interface bascule proprement sur un état de repli (*« Info trafic indisponible »*) sans bloquer l'affichage. Les appels redondants à `/places` ont été supprimés au profit du dictionnaire local `STOP_IDS` afin de diviser le volume de requêtes par deux.
+- Les 23 stations, leurs identifiants Navitia et leurs sens de desserte sont centralisés dans `data/stations-ligne-10.json`.
+- Les horaires sont demandés à PRIM/Navitia par le serveur uniquement sur les écrans de quai.
+- Les informations trafic utilisent actuellement Navitia `line_reports`. SIRI Lite reste une piste à comparer avec les réponses réelles avant toute migration.
+- Les correspondances sont mises en cache plus longtemps car elles changent peu fréquemment.
 
-Toutes les pages acceptent le paramètre d'URL `?station=<slug>` (ex. `?station=odeon`, `?station=porte-d-auteuil`) ou le sélecteur en bas d'écran.
+## Cache et quotas
 
----
+Le serveur applique un cache à durée de vie limitée et regroupe les requêtes simultanées identiques. Les durées initiales sont de 25 secondes pour les départs, 75 secondes pour le trafic et 12 heures pour les correspondances. Une dernière réponse valide peut être servie pendant 10 minutes en cas de panne amont.
 
-## 📊 Schéma de flux des données
+**Limite de déploiement :** ce cache est en mémoire par instance d'exécution. Sur Vercel, plusieurs instances peuvent donc avoir des caches distincts. Un cache partagé externe (par exemple Redis/Upstash) nécessitera une configuration et des variables d'environnement dédiées ; il n'est pas activé automatiquement ici.
 
-```mermaid
-flowchart TB
-    subgraph CLIENT ["🖥️ Navigateur (Front-end)"]
-        U["Voyageur<br/>Ouvre ?station=odeon"]
-        F["public/js/app.js<br/>Lit le slug dans l'URL"]
-        S[("INFOS_STATIONS<br/>(Données locales)<br/>Sorties & lieux à proximité")]
-        DOM["Écrans HTML / CSS<br/>Quai A • Quai B • Ligne • Station<br/>(Rafraîchissement auto 30s / 60s)"]
-    end
+Les erreurs HTTP amont sont conservées dans la réponse du relais (notamment 429 et 428) plutôt que systématiquement transformées en 502. Un 428 n'est pas un dépassement de quota et doit être diagnostiqué séparément.
 
-    subgraph SERVER ["🔒 Serveur relais (Back-end Vercel — api/index.js)"]
-        R1["Route GET /api/station<br/>(Horaires temps réel)"]
-        R2["Route GET /api/trafic<br/>(État du trafic)"]
-        R3["Route GET /api/correspondances<br/>(Métro & Bus)"]
-        CLEAN["Nettoyage des données<br/>• Ajout fuseau +01:00 (Europe/Paris)<br/>• Calcul des minutes restantes<br/>• Dédoublonnage avec Set"]
-    end
+## Horaires et directions
 
-    subgraph API ["🌐 APIs officielles IDFM (avec clé secrète PRIM_API_KEY)"]
-        N2["Navitia v2 : /departures<br/>(Prochains départs Ligne 10 via STOP_IDS)"]
-        N3["Navitia v2 : /lines<br/>(Correspondances & couleurs)"]
-        P1["PRIM SIRI Lite : /general-message<br/>(Perturbations C01380)"]
-    end
+Les horodatages Navitia sans fuseau sont interprétés dans `Europe/Paris`, avec prise en compte des changements heure d'hiver/heure d'été. Les destinations inconnues ne sont pas classées arbitrairement dans une direction. Les stations à sens unique sont filtrées à partir du référentiel local.
 
-    U -->|"1. Choisit une station"| F
-    F -->|"Lecture immédiate"| S
-    S --> DOM
+Aucun horaire fictif n'est affiché lorsqu'une API échoue ou ne fournit aucun départ.
 
-    F -->|"2. fetch /api/station?slug=..."| R1
-    F -->|"2. fetch /api/trafic"| R2
-    F -->|"2. fetch /api/correspondances?slug=..."| R3
+## Configuration
 
-    R1 -->|"3. Ajoute PRIM_API_KEY + STOP_IDS"| N2
-    R2 -->|"3. Ajoute PRIM_API_KEY"| P1
-    R3 -->|"3. Ajoute PRIM_API_KEY"| N3
+Définir `PRIM_API_KEY` dans l'environnement du serveur (localement dans `.env`, ou dans les variables d'environnement du déploiement). Ne jamais publier cette clé dans le dépôt.
 
-    N2 -->|"4. JSON brut"| CLEAN
-    P1 -->|"4. JSON brut"| CLEAN
-    N3 -->|"4. JSON brut"| CLEAN
+## Identifiants stations
 
-    CLEAN -->|"5. JSON propre"| F
-    F -->|"6. Met à jour l'écran"| DOM
+Le fichier local est une copie de travail des identifiants déjà utilisés par le projet. Il reste nécessaire de les confronter au référentiel IDFM/PRIM en production avant de considérer cette liste comme certifiée.
+
+## Interface
+
+Les fichiers HTML et CSS ne sont pas modifiés dans cette branche : le design, les couleurs, la mise en page et les animations sont conservés.
