@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Station & Sorties — Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <h1 id="nom-station" class="ef-station">Duroc</h1>
+    </div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
+  </header>
+
+  <main class="ef-station-main">
+    <section class="ef-sorties-grid">
+      <div class="ef-sortie-card">
+        <div class="ef-sortie-head">
+          <span class="ef-fleche">←</span>
+          <span class="ef-sortie-titre">Sortie</span>
+        </div>
+        <div id="sorties-gauche"></div>
+      </div>
+
+      <div class="ef-sortie-card">
+        <div class="ef-sortie-head ef-sortie-head-right">
+          <span class="ef-sortie-titre">Sortie</span>
+          <span class="ef-fleche">↗</span>
+        </div>
+        <div id="sorties-droite"></div>
+      </div>
+    </section>
+
+    <section class="ef-corresp-zone">
+      <h2 class="ef-corresp-titre">Correspondances</h2>
+      <div id="correspondances-liste" class="ef-corresp-row"></div>
+    </section>
+
+    <div class="ef-proximite">
+      <strong>À proximité :</strong><br />
+      <span id="proximite-texte">—</span>
+    </div>
+  </main>
+
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
+  </footer>
+
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

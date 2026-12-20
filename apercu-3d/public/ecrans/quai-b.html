@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quai B — Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <div>
+        <h1 id="nom-station" class="ef-station">Duroc</h1>
+        <p class="direction-quai">Direction &rarr; Gare d'Austerlitz</p>
+      </div>
+    </div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
+  </header>
+
+  <main class="ef-quai-main">
+    <div class="ef-quai-col">
+      <span class="ef-quai-label">1er métro</span>
+      <div class="ef-quai-temps-wrap">
+        <span id="temps-1" class="ef-quai-temps">--</span>
+        <span class="ef-quai-min">min</span>
+      </div>
+    </div>
+
+    <div class="ef-quai-sep"></div>
+
+    <div class="ef-quai-col">
+      <span class="ef-quai-label">2ème métro</span>
+      <div class="ef-quai-temps-wrap">
+        <span id="temps-2" class="ef-quai-temps ef-quai-temps-2">--</span>
+        <span class="ef-quai-min">min</span>
+      </div>
+    </div>
+  </main>
+
+  <div id="bandeau-trafic" class="bandeau-trafic normal">
+    Chargement de l'état du trafic...
+  </div>
+
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
+  </footer>
+
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

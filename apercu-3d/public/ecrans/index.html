@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accueil — Métro Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <h1 class="ef-station">Dispositif Voyageur</h1>
+    </div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
+  </header>
+
+  <main class="ef-accueil-main">
+    <section class="ef-accueil-card">
+      <label for="accueil-select" class="ef-accueil-label">Choisir une station de la Ligne 10</label>
+      <select id="accueil-select" class="ef-accueil-select"></select>
+    </section>
+
+    <section class="ef-accueil-grid">
+      <a id="lien-quai-a" href="quai-a.html" class="ef-accueil-btn">
+        <span class="ef-accueil-tag">Écran 1</span>
+        <strong>Quai A</strong>
+        <span>Direction Boulogne – Pont de Saint-Cloud</span>
+      </a>
+
+      <a id="lien-quai-b" href="quai-b.html" class="ef-accueil-btn">
+        <span class="ef-accueil-tag">Écran 2</span>
+        <strong>Quai B</strong>
+        <span>Direction Gare d’Austerlitz</span>
+      </a>
+
+      <a id="lien-ligne" href="ligne.html" class="ef-accueil-btn ef-accueil-btn-jaune">
+        <span class="ef-accueil-tag">Écran 3</span>
+        <strong>Plan de ligne</strong>
+        <span>Thermomètre & Info trafic en direct</span>
+      </a>
+
+      <a id="lien-station" href="station.html" class="ef-accueil-btn ef-accueil-btn-jaune">
+        <span class="ef-accueil-tag">Écran 4</span>
+        <strong>Station & Sorties</strong>
+        <span>Sorties, correspondances & proximité</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="ef-footer">
+    Projet étudiant HETIC — non affilié à la RATP ni à Île-de-France Mobilités.
+  </footer>
+
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const sel = document.getElementById('accueil-select');
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentSlug = urlParams.get('station') || 'boulogne-pont-de-saint-cloud';
+
+    if (sel && typeof STATIONS_LIGNE_10 !== 'undefined') {
+      sel.innerHTML = STATIONS_LIGNE_10
+        .map(s => `<option value="${s.slug}" ${s.slug === currentSlug ? 'selected' : ''}>${s.nom}</option>`)
+        .join('');
+
+      function majLiens(s) {
+        const station = STATIONS_LIGNE_10.find(st => st.slug === s);
+        const quais = { A: document.getElementById('lien-quai-a'), B: document.getElementById('lien-quai-b') };
+        // Un quai n'est proposé que si la station est desservie dans ce sens.
+        for (const [quai, lien] of Object.entries(quais)) {
+          lien.href = `quai-${quai.toLowerCase()}.html?station=${encodeURIComponent(s)}`;
+          lien.style.display = estDesservie(station, quai) ? '' : 'none';
+        }
+        document.getElementById('lien-ligne').href = `ligne.html?station=${encodeURIComponent(s)}`;
+        document.getElementById('lien-station').href = `station.html?station=${encodeURIComponent(s)}`;
+      }
+
+      majLiens(sel.value);
+      sel.addEventListener('change', (e) => majLiens(e.target.value));
+    }
+  </script>
+</body>
+</html>

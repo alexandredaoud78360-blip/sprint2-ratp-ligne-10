@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plan de ligne — Ligne 10</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="ecran-final">
+  <div class="bandeau-jaune-haut"></div>
+
+  <header class="ef-header">
+    <div class="ef-header-left">
+      <div class="ef-pastilles">
+        <span class="ef-metro">M</span>
+        <span class="ef-ligne10">10</span>
+      </div>
+      <h1 id="nom-station" class="ef-station">Chargement...</h1>
+    </div>
+    <div class="ef-header-sep"></div>
+    <div id="horloge" class="ef-horloge">--:--</div>
+  </header>
+
+  <main class="ef-ligne-main">
+    <div id="thermo-wrap" class="ef-thermo-wrap">
+      <!-- Rempli dynamiquement en JavaScript -->
+    </div>
+
+    <div id="direction-badge" class="ef-direction-badge">
+      Direction → Boulogne - Pont de Saint-Cloud
+    </div>
+  </main>
+
+  <footer class="ef-footer">
+    Projet étudiant à but pédagogique — non affilié à la RATP ni à Île-de-France Mobilités.
+  </footer>
+
+  <script src="js/stations.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Ordre des stations vers Boulogne - Pont de Saint-Cloud (sens A)
+    const LIGNE_10_VERS_BOULOGNE = [
+      { slug: 'gare-d-austerlitz', nom: "Gare d'Austerlitz", corresp: [{ type: 'M', num: '5', cls: 'bg-m5' }, { type: 'RER', num: 'C', cls: 'bg-rerc' }] },
+      { slug: 'jussieu', nom: 'Jussieu', corresp: [{ type: 'M', num: '7', cls: 'bg-m7' }] },
+      { slug: 'cardinal-lemoine', nom: 'Cardinal Lemoine' },
+      { slug: 'maubert-mutualite', nom: 'Maubert - Mutualité' },
+      { slug: 'cluny-la-sorbonne', nom: 'Cluny - La Sorbonne', corresp: [{ type: 'RER', num: 'B', cls: 'bg-rerb' }] },
+      { slug: 'odeon', nom: 'Odéon', corresp: [{ type: 'M', num: '4', cls: 'bg-m4' }] },
+      { slug: 'mabillon', nom: 'Mabillon' },
+      { slug: 'sevres-babylone', nom: 'Sèvres - Babylone', corresp: [{ type: 'M', num: '12', cls: 'bg-m12' }] },
+      { slug: 'vaneau', nom: 'Vaneau' },
+      { slug: 'duroc', nom: 'Duroc', corresp: [{ type: 'M', num: '13', cls: 'bg-m13' }] },
+      { slug: 'segur', nom: 'Ségur' },
+      { slug: 'la-motte-picquet-grenelle', nom: 'La Motte-Picquet - Grenelle', corresp: [{ type: 'M', num: '6', cls: 'bg-m6' }] },
+      { slug: 'avenue-emile-zola', nom: 'Avenue Émile Zola' },
+      { slug: 'charles-michels', nom: 'Charles Michels' },
+      { slug: 'javel-andre-citroen', nom: 'Javel - André Citroën', corresp: [{ type: 'RER', num: 'C', cls: 'bg-rerc' }] },
+      { slug: 'eglise-d-auteuil', nom: "Église d'Auteuil" },
+      { slug: 'michel-ange-auteuil', nom: 'Michel-Ange - Auteuil', corresp: [{ type: 'M', num: '9', cls: 'bg-m9' }] },
+      { slug: 'porte-d-auteuil', nom: "Porte d'Auteuil" },
+      { slug: 'boulogne-jean-jaures', nom: 'Boulogne - Jean Jaurès' },
+      { slug: 'boulogne-pont-de-saint-cloud', nom: 'Boulogne - Pont de Saint-Cloud' }
+    ];
+
+    // Ordre des stations vers Gare d'Austerlitz (sens B, boucle sud)
+    const LIGNE_10_VERS_AUSTERLITZ = [
+      { slug: 'boulogne-pont-de-saint-cloud', nom: 'Boulogne - Pont de Saint-Cloud' },
+      { slug: 'boulogne-jean-jaures', nom: 'Boulogne - Jean Jaurès' },
+      { slug: 'michel-ange-molitor', nom: 'Michel-Ange - Molitor', corresp: [{ type: 'M', num: '9', cls: 'bg-m9' }] },
+      { slug: 'chardon-lagache', nom: 'Chardon-Lagache' },
+      { slug: 'mirabeau', nom: 'Mirabeau' },
+      { slug: 'javel-andre-citroen', nom: 'Javel - André Citroën', corresp: [{ type: 'RER', num: 'C', cls: 'bg-rerc' }] },
+      { slug: 'charles-michels', nom: 'Charles Michels' },
+      { slug: 'avenue-emile-zola', nom: 'Avenue Émile Zola' },
+      { slug: 'la-motte-picquet-grenelle', nom: 'La Motte-Picquet - Grenelle', corresp: [{ type: 'M', num: '6', cls: 'bg-m6' }] },
+      { slug: 'segur', nom: 'Ségur' },
+      { slug: 'duroc', nom: 'Duroc', corresp: [{ type: 'M', num: '13', cls: 'bg-m13' }] },
+      { slug: 'vaneau', nom: 'Vaneau' },
+      { slug: 'sevres-babylone', nom: 'Sèvres - Babylone', corresp: [{ type: 'M', num: '12', cls: 'bg-m12' }] },
+      { slug: 'mabillon', nom: 'Mabillon' },
+      { slug: 'odeon', nom: 'Odéon', corresp: [{ type: 'M', num: '4', cls: 'bg-m4' }] },
+      { slug: 'cluny-la-sorbonne', nom: 'Cluny - La Sorbonne', corresp: [{ type: 'RER', num: 'B', cls: 'bg-rerb' }] },
+      { slug: 'maubert-mutualite', nom: 'Maubert - Mutualité' },
+      { slug: 'cardinal-lemoine', nom: 'Cardinal Lemoine' },
+      { slug: 'jussieu', nom: 'Jussieu', corresp: [{ type: 'M', num: '7', cls: 'bg-m7' }] },
+      { slug: 'gare-d-austerlitz', nom: "Gare d'Austerlitz", corresp: [{ type: 'M', num: '5', cls: 'bg-m5' }, { type: 'RER', num: 'C', cls: 'bg-rerc' }] }
+    ];
+
+    function getSlugActuel() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('slug') || params.get('station') || 'boulogne-pont-de-saint-cloud';
+    }
+
+    function afficherThermo(slug) {
+      const wrap = document.getElementById('thermo-wrap');
+      const badge = document.getElementById('direction-badge');
+      const titre = document.getElementById('nom-station');
+
+      // On cherche d'abord vers Boulogne, puis vers Austerlitz (pour Chardon-Lagache, Mirabeau, Molitor)
+      let liste = LIGNE_10_VERS_BOULOGNE;
+      let direction = 'Direction → Boulogne - Pont de Saint-Cloud';
+      let index = liste.findIndex(s => s.slug === slug);
+
+      if (index === -1 || slug === 'boulogne-pont-de-saint-cloud') {
+        liste = LIGNE_10_VERS_AUSTERLITZ;
+        direction = "Direction → Gare d'Austerlitz";
+        index = liste.findIndex(s => s.slug === slug);
+      }
+
+      if (index === -1) index = 0;
+
+      const stationActuelle = liste[index];
+      if (titre) titre.textContent = stationActuelle.nom;
+      if (badge) badge.textContent = direction;
+
+      const prochaines = liste.slice(index, index + 7);
+      const reste = index + 7 < liste.length;
+
+      let html = '<div class="ef-thermo-ligne"></div>';
+
+      prochaines.forEach((st, i) => {
+        const hasCorresp = st.corresp && st.corresp.length > 0;
+        html += `
+          <div class="ef-thermo-arret ${i === 0 ? 'ef-actif' : ''}">
+            <span class="ef-arret-nom">${st.nom}</span>
+            <span class="${hasCorresp ? 'ef-dot-corresp' : 'ef-dot-simple'}"></span>
+            ${hasCorresp ? `
+              <div class="ef-arret-corresp">
+                ${st.corresp.map(c => `
+                  <span class="${c.type === 'RER' ? 'ef-mini-rer' : 'ef-mini-m'}">${c.type}</span>
+                  <span class="ef-mini-num ${c.cls}">${c.num}</span>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      if (reste) {
+        html += `
+          <div class="ef-thermo-suite">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        `;
+      }
+
+      wrap.innerHTML = html;
+    }
+
+    // Lancement au chargement
+    afficherThermo(getSlugActuel());
+
+    // Mise à jour en direct si tu changes la station dans le menu déroulant
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.tagName === 'SELECT') {
+        afficherThermo(e.target.value);
+      }
+    });
+  </script>
+</body>
+</html>

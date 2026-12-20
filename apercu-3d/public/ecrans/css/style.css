@@ -1,0 +1,673 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Parisine", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: #f4f5f7;
+  color: #1c1c1c;
+  min-height: 100vh;
+}
+
+/* ===== Barre de navigation discrète + sélecteur de station ===== */
+.nav-ecrans {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 6px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+}
+
+.nav-ecrans a {
+  color: #f8fafc;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.nav-ecrans a:hover,
+.nav-ecrans a.actif {
+  background: #c9910d;
+  color: #0f172a;
+}
+
+.nav-select-station {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  max-width: 180px;
+}
+
+.nav-select-station:hover,
+.nav-select-station:focus {
+  border-color: #c9910d;
+}
+
+/* ===== DESIGN FINAL DES 4 ÉCRANS ===== */
+.ecran-final {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #060e1d;
+}
+
+.bandeau-jaune-haut {
+  height: 12px;
+  background: #d9a734;
+}
+
+.ef-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  background: #ffffff;
+  border-bottom: 10px solid #d9a734;
+}
+
+.ef-header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex: 1;
+}
+
+.ef-pastilles {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ef-metro {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 6px solid #16202a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.ef-ligne10 {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: #d9a734;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 700;
+  color: #16202a;
+}
+
+.ef-station {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 700;
+}
+
+.ef-header-sep {
+  width: 4px;
+  height: 82px;
+  background: #060e1d;
+  margin: 0 36px;
+}
+
+.ef-horloge {
+  font-size: 56px;
+  font-weight: 700;
+  color: #000000;
+  min-width: 190px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Quais A & B --- */
+.ef-quai-main {
+  flex: 1;
+  background: #060e1d;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 40px 24px;
+}
+
+.ef-quai-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 40%;
+}
+
+.ef-quai-label {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.ef-quai-temps {
+  font-size: clamp(88px, 21vw, 240px);
+  font-weight: 700;
+  line-height: 0.9;
+}
+
+.ef-quai-temps-2 {
+  font-size: clamp(64px, 15vw, 170px);
+}
+
+/* Texte à la place d'un chiffre ("À quai") : plus petit pour tenir dans la colonne. */
+.ef-quai-temps.ef-quai-texte {
+  font-size: clamp(44px, 9vw, 120px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.ef-quai-temps-2.ef-quai-texte {
+  font-size: clamp(36px, 7vw, 90px);
+}
+
+.ef-quai-sep {
+  width: 8px;
+  height: 360px;
+  background: #d9d9d6;
+  border-radius: 4px;
+}
+
+/* --- Plan de ligne --- */
+.ef-ligne-main {
+  flex: 1;
+  padding: 50px 56px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ef-thermo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 150px;
+  margin-bottom: 70px;
+}
+
+.ef-thermo-ligne {
+  position: absolute;
+  left: 20px;
+  right: 70px;
+  top: 50%;
+  height: 16px;
+  background: #d9a734;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.ef-thermo-arret {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ef-arret-nom {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: rotate(-38deg);
+  transform-origin: bottom left;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.ef-actif .ef-arret-nom {
+  font-size: 32px;
+  bottom: 54px;
+}
+
+.ef-dot-simple {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #d9a734;
+}
+
+.ef-dot-corresp {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 6px solid #000000;
+}
+
+.ef-actif .ef-dot-corresp {
+  width: 60px;
+  height: 60px;
+  border-width: 7px;
+}
+
+.ef-arret-corresp {
+  position: absolute;
+  top: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ef-mini-m, .ef-mini-rer {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #16202a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ef-mini-m { border-radius: 50%; }
+.ef-mini-rer { border-radius: 6px; font-size: 10px; }
+
+.ef-mini-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bg-m13 { background: #6ec4e8; color: #060e1d; }
+.bg-m6 { background: #77c696; color: #060e1d; }
+.bg-rerc { background: #ffcd00; color: #060e1d; border-radius: 6px; }
+
+.ef-thermo-suite {
+  display: flex;
+  gap: 6px;
+  z-index: 1;
+}
+.ef-thermo-suite span {
+  width: 8px;
+  height: 16px;
+  background: #d9a734;
+  border-radius: 2px;
+}
+
+.ef-direction-badge {
+  align-self: flex-start;
+  background: #0044b5;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  padding: 10px 22px;
+}
+
+/* --- Station & Sorties --- */
+.ef-station-main {
+  flex: 1;
+  padding: 28px 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ef-sorties-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.ef-sortie-card {
+  background: #0044b5;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ef-sortie-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ef-sortie-head-right {
+  justify-content: space-between;
+}
+
+.ef-fleche {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ef-sortie-titre {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.ef-sortie-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.ef-sortie-num {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ef-corresp-zone {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.ef-corresp-titre {
+  margin: 0 0 18px;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.ef-corresp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
+.ef-corresp-metro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ef-metro-sm {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 4px solid #16202a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.ef-ligne13-sm {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #6ec4e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.ef-bus-label {
+  font-size: 26px;
+  font-weight: 700;
+  border-top: 3px solid #16202a;
+  border-bottom: 3px solid #16202a;
+  padding: 6px 4px;
+}
+
+.ef-bus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 86px);
+  gap: 8px;
+}
+
+.ef-bus-badge {
+  border-radius: 6px;
+  padding: 6px 0;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ef-proximite {
+  font-size: 24px;
+  line-height: 1.3;
+  margin-top: 10px;
+}
+
+/* --- Footer jaune commun --- */
+.ef-footer {
+  background: #d9a734;
+  color: #060e1d;
+  text-align: center;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* ===== Écran Accueil ===== */
+.ef-accueil-main {
+  flex: 1;
+  background: #060e1d;
+  color: #ffffff;
+  padding: 40px 48px 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+}
+
+.ef-accueil-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 620px;
+}
+
+.ef-accueil-label {
+  font-size: 22px;
+  font-weight: 700;
+  color: #d9a734;
+}
+
+.ef-accueil-select {
+  font-size: 22px;
+  font-weight: 600;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 3px solid #d9a734;
+  background: #ffffff;
+  color: #060e1d;
+  cursor: pointer;
+}
+
+.ef-accueil-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.ef-accueil-btn {
+  background: #0044b5;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.ef-accueil-btn:hover {
+  transform: translateY(-3px);
+  opacity: 0.95;
+}
+
+.ef-accueil-btn-jaune {
+  background: #d9a734;
+  color: #060e1d;
+}
+
+.ef-accueil-tag {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.ef-accueil-btn strong {
+  font-size: 30px;
+}
+
+.ef-accueil-btn span:last-child {
+  font-size: 18px;
+}
+
+/* Rectangle bleu direction (sous le nom de la station) */
+.direction-quai {
+  display: inline-block;
+  background-color: #0b2240;
+  color: #ffffff;
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 6px;
+  margin: 6px 0 0 0;
+  line-height: 1.2;
+}
+
+/* Bandeau info trafic plein et bien lisible (comme sur ta maquette) */
+.bandeau-trafic {
+  width: 100%;
+  max-width: 1100px;
+  margin: 20px auto 14px auto;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.01em;
+  box-sizing: border-box;
+  color: #ffffff;
+}
+
+/* Trafic normal : vert franc, texte blanc */
+.bandeau-trafic.normal {
+  background-color: #16a34a;
+  border: none;
+}
+
+/* Trafic perturbé : rouge/bordeaux franc, texte blanc */
+.bandeau-trafic.perturbe {
+  background-color: #dc2626;
+  border: none;
+}
+/* Alignement du chiffre + petit "min" à côté */
+.ef-quai-temps-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ef-quai-min {
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  font-weight: 500;
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+/* Pastille RER des correspondances */
+.ef-rer-sm {
+  height: 58px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 4px solid #16202a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ef-ligne-rer-sm {
+  border-radius: 12px;
+}
+
+/* Le menu fixe du bas ne recouvre plus la mention légale. */
+.ef-footer {
+  padding-bottom: 64px;
+}
+
+/* ===== Petits écrans (téléphone) ===== */
+@media (max-width: 700px) {
+  .ef-header {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ef-header-left { gap: 12px; }
+  .ef-pastilles { gap: 8px; }
+  .ef-metro, .ef-ligne10 { width: 48px; height: 48px; font-size: 26px; }
+  .ef-metro { border-width: 4px; }
+  .ef-station { font-size: 26px; }
+  .ef-header-sep { display: none; }
+  .ef-horloge { font-size: 30px; min-width: 0; }
+  .ef-quai-main { padding: 24px 12px; }
+  .ef-quai-col { width: 46%; gap: 10px; }
+  .ef-quai-label { font-size: 20px; }
+  .ef-quai-sep { width: 4px; height: 180px; }
+  .nav-ecrans {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 16px;
+  }
+  .ef-footer { padding-bottom: 104px; }
+}
+
+/* Aperçu 3D : écran intégré dans un quai modélisé */
+.embed .nav-ecrans { display: none; }
+.embed .ef-footer { padding-bottom: 12px; }
+.embed body.ecran-final { height: 100vh; min-height: 0; overflow: hidden; }
+.embed .ef-quai-main { min-height: 0; padding: 2vh 24px; }
+.embed .ef-quai-sep { height: 38vh; }
+.embed .ef-quai-temps { font-size: min(21vw, 32vh); }
+.embed .ef-quai-temps-2 { font-size: min(15vw, 23vh); }
+.embed .ef-quai-temps.ef-quai-texte { font-size: min(9vw, 16vh); }
+.embed .bandeau-trafic { margin: 1.5vh auto; flex-shrink: 0; }

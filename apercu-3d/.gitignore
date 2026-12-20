@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.output/
+.vercel/
+.oj-cache/
+.env
+.env.*
+*.tsbuildinfo
