@@ -16,6 +16,10 @@ export function desserte(station: Pick<Station, "slug" | "sens">) {
   };
 }
 
+export function stationsDuQuai(stations: readonly Station[], quai: Quai): Station[] {
+  return stations.filter((station) => quai === "A" ? desserte(station).directionA : desserte(station).directionB);
+}
+
 export function parseNavitiaDateTime(value: string | null | undefined): Date | null {
   const match = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/.exec(value || "");
   if (!match) return null;

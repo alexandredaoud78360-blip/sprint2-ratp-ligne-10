@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { QUAIS } from "@/lib/ligne10/quais";
-import { desserte, estPerturbationTrafic, minutesUntil, LINE_ID } from "@/lib/ligne10/regles";
+import { desserte, stationsDuQuai, estPerturbationTrafic, minutesUntil, LINE_ID } from "@/lib/ligne10/regles";
 import { STATIONS } from "@/lib/ligne10/stations";
 
 const station = (slug: string) => STATIONS.find((s) => s.slug === slug)!;
 
 describe("règles de la ligne 10", () => {
+  it("le choix Quai A ou Quai B liste uniquement ses stations desservies", () => {
+    const a = stationsDuQuai(STATIONS, "A").map((s) => s.slug);
+    const b = stationsDuQuai(STATIONS, "B").map((s) => s.slug);
+    expect(a).toContain("odeon");
+    expect(b).toContain("odeon");
+    for (const slug of ["michel-ange-molitor", "chardon-lagache", "mirabeau", "boulogne-pont-de-saint-cloud"]) expect(a).not.toContain(slug);
+    for (const slug of ["porte-d-auteuil", "michel-ange-auteuil", "eglise-d-auteuil", "gare-d-austerlitz"]) expect(b).not.toContain(slug);
+    expect(a).toContain("gare-d-austerlitz");
+    expect(b).toContain("boulogne-pont-de-saint-cloud");
+  });
   it("une station à sens unique n'est proposée que dans le sens desservi", () => {
     expect(desserte(station("michel-ange-molitor"))).toEqual({ directionA: false, directionB: true });
     expect(desserte(station("michel-ange-auteuil"))).toEqual({ directionA: true, directionB: false });

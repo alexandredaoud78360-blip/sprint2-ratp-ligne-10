@@ -9,7 +9,7 @@ import { zonesDeMarche, type Zone } from "@/components/quais/marche";
 import type { Manette as EtatManette } from "@/components/quais/Marche";
 import type { Vue } from "@/components/quais/Scene3D";
 import { QUAIS } from "@/lib/ligne10/quais";
-import { desserte, type Quai } from "@/lib/ligne10/regles";
+import { desserte, stationsDuQuai, type Quai } from "@/lib/ligne10/regles";
 import { STATIONS, STATION_BY_SLUG } from "@/lib/ligne10/stations";
 
 const Scene3D = lazy(() => import("@/components/quais/Scene3D"));
@@ -60,9 +60,10 @@ function Manette({ etat }: { etat: RefObject<EtatManette> }) {
 
 export const Route = createFileRoute("/")({
   ssr: false, // la scène 3D a besoin du navigateur
-  validateSearch: (search: Record<string, unknown>): { station?: string } => {
+  validateSearch: (search: Record<string, unknown>): { station?: string; quai?: string } => {
     const station = search["station"];
-    return typeof station === "string" && STATION_BY_SLUG.has(station) ? { station } : {};
+    const quai = search["quai"];
+    return { ...(typeof station === "string" && STATION_BY_SLUG.has(station) ? { station } : {}), ...(typeof quai === "string" ? { quai } : {}) };
   },
   head: () => ({
     meta: [
@@ -78,7 +79,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { station: choisie } = Route.useSearch();
+  const { station: choisie, quai: choisi } = Route.useSearch();
   const navigate = Route.useNavigate();
   const slug = choisie ?? DEFAUT;
   const index = Math.max(0, STATIONS.findIndex((s) => s.slug === slug));
@@ -86,6 +87,9 @@ function Index() {
   const config = QUAIS[station.slug]!;
   const sens = desserte(station);
   const quais: Quai[] = [...(sens.directionA ? (["A"] as const) : []), ...(sens.directionB ? (["B"] as const) : [])];
+  const selection: Quai = choisi === "A" || choisi === "B" ? choisi : quais[0] ?? "B";
+  const stations = stationsDuQuai(STATIONS, selection);
+  const indexSelection = stations.findIndex((s) => s.slug === station.slug);
 
   const zones = useMemo(() => zonesDeMarche(disposer(config.sections)), [config]);
   const [agrandi, setAgrandi] = useState<Quai | null>(null);
@@ -95,7 +99,7 @@ function Index() {
   const manette = useRef<EtatManette>({ x: 0, y: 0 });
   const actif = useRef<HTMLAnchorElement | null>(null);
   // On arrive sur le premier quai d'où partent des métros.
-  const arrivee = Math.max(0, zones.findIndex((z) => z.ecrans.length > 0));
+  const arrivee = Math.max(0, zones.findIndex((z) => z.ecrans.includes(selection)));
   const quaiActuel = zones[quai] ? quai : arrivee;
   const zone = zones[quaiActuel];
   useEffect(() => {
@@ -104,8 +108,13 @@ function Index() {
     actif.current?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [station.slug, arrivee]);
 
-  const precedente = STATIONS[index - 1];
-  const suivante = STATIONS[index + 1];
+  const precedente = stations[indexSelection - 1];
+  const suivante = stations[indexSelection + 1];
+  const choisirQuai = (q: Quai) => {
+    const liste = stationsDuQuai(STATIONS, q);
+    const cible = liste.find((s) => s.slug === station.slug) ?? liste[0];
+    if (cible) void navigate({ to: ".", search: { station: cible.slug, quai: q } });
+  };
   const pageEcran = (q: Quai) => `/ecrans/quai-${q.toLowerCase()}.html?station=${encodeURIComponent(station.slug)}`;
 
   return (
@@ -125,25 +134,31 @@ function Index() {
             <h1 className="truncate text-xl font-extrabold sm:text-3xl">{station.name}</h1>
           </div>
         </div>
-        <div className="pointer-events-auto ml-auto flex items-center gap-2">
+        <div className="pointer-events-auto ml-auto flex max-w-full flex-col items-end gap-2 rounded-lg border border-border bg-card/95 p-2 shadow-lg">
+          <div className="flex w-full gap-2" aria-label="Choisir un quai">
+            {(["A", "B"] as const).map((q) => <Button key={q} className="flex-1" variant={selection === q ? "default" : "outline"} aria-pressed={selection === q} onClick={() => choisirQuai(q)}>Quai {q}</Button>)}
+          </div>
+          <p className="text-xs text-muted-foreground">Vers {DIRECTION[selection]} · {stations.length} stations</p>
+          <div className="flex items-center gap-2">
           <Button asChild={Boolean(precedente)} variant="secondary" size="icon" disabled={!precedente} aria-label="Station précédente">
-            {precedente ? <Link to="/" search={{ station: precedente.slug }}><ChevronLeft /></Link> : <ChevronLeft />}
+            {precedente ? <Link to="/" search={{ station: precedente.slug, quai: selection }}><ChevronLeft /></Link> : <ChevronLeft />}
           </Button>
-          <Select value={station.slug} onValueChange={(v) => navigate({ to: ".", search: { station: v } })}>
-            <SelectTrigger className="w-44 bg-card sm:w-64" aria-label="Choisir une station"><SelectValue /></SelectTrigger>
+          <Select value={indexSelection >= 0 ? station.slug : ""} onValueChange={(v) => navigate({ to: ".", search: { station: v, quai: selection } })}>
+            <SelectTrigger className="w-44 bg-card sm:w-64" aria-label="Choisir une station"><SelectValue placeholder="Choisir une station" /></SelectTrigger>
             <SelectContent>
-              {STATIONS.map((s) => <SelectItem key={s.slug} value={s.slug}>{s.name}</SelectItem>)}
+              {stations.map((s) => <SelectItem key={s.slug} value={s.slug}>{s.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button asChild={Boolean(suivante)} variant="secondary" size="icon" disabled={!suivante} aria-label="Station suivante">
-            {suivante ? <Link to="/" search={{ station: suivante.slug }}><ChevronRight /></Link> : <ChevronRight />}
+            {suivante ? <Link to="/" search={{ station: suivante.slug, quai: selection }}><ChevronRight /></Link> : <ChevronRight />}
           </Button>
+          </div>
         </div>
       </header>
 
       <div className="pointer-events-none absolute inset-x-3 bottom-24 z-10 flex flex-col items-start gap-3 md:contents">
       {vue === "voyageur" && <Manette etat={manette} />}
-      <aside className="pointer-events-auto w-full rounded-lg border border-border bg-card/92 p-3 shadow-xl backdrop-blur-md md:absolute md:top-28 md:right-5 md:z-10 md:w-88 md:p-4">
+      <aside className="pointer-events-auto w-full rounded-lg border border-border bg-card/92 p-3 shadow-xl backdrop-blur-md md:absolute md:top-48 md:right-5 md:z-10 md:w-88 md:p-4">
         {vue === "voyageur" && zone ? (
           <p className="text-xs font-semibold tracking-widest text-primary uppercase" aria-live="polite">
             Tu es sur le {nomQuai(zone)}{zone.ecrans.length === 1 ? ` · vers ${DIRECTION[zone.ecrans[0]!]}` : ""}
@@ -159,7 +174,7 @@ function Index() {
         </ul>
         <div className="mt-3 flex flex-wrap gap-2">
           {vue === "voyageur" && zones.length > 1 && (
-            <Button size="sm" onClick={() => setQuai((quaiActuel + 1) % zones.length)}>
+            <Button size="sm" onClick={() => { const prochain = (quaiActuel + 1) % zones.length; const q = zones[prochain]?.ecrans[0]; if (q) choisirQuai(q); else setQuai(prochain); }}>
               <ArrowLeftRight /> Changer de quai
             </Button>
           )}
@@ -193,12 +208,12 @@ function Index() {
       <nav aria-label="Stations de la ligne 10" className="absolute inset-x-0 bottom-0 z-10 overflow-x-auto bg-linear-to-t from-background via-background/90 to-transparent pt-6">
         <ol className="relative mx-auto flex w-max items-start px-4 pb-3">
           <span aria-hidden className="absolute top-[7px] right-10 left-10 h-1 rounded-full bg-primary" />
-          {STATIONS.map((s) => {
+          {stations.map((s) => {
             const ici = s.slug === station.slug;
             return (
               <li key={s.slug} className="relative w-24 shrink-0">
                 <Link
-                  to="/" search={{ station: s.slug }} ref={ici ? actif : undefined} aria-current={ici ? "page" : undefined}
+                  to="/" search={{ station: s.slug, quai: selection }} ref={ici ? actif : undefined} aria-current={ici ? "page" : undefined}
                   className="group flex flex-col items-center gap-1.5 text-center"
                 >
                   <span className={`size-[18px] rounded-full border-[3px] transition-transform group-hover:scale-125 ${ici ? "scale-125 border-primary bg-foreground" : "border-primary bg-background"}`} />
