@@ -71,13 +71,18 @@
         .join('');
 
       function majLiens(s) {
-        document.getElementById('lien-quai-a').href = `quai-a.html?station=${encodeURIComponent(s)}`;
-        document.getElementById('lien-quai-b').href = `quai-b.html?station=${encodeURIComponent(s)}`;
+        const station = STATIONS_LIGNE_10.find(st => st.slug === s);
+        const quais = { A: document.getElementById('lien-quai-a'), B: document.getElementById('lien-quai-b') };
+        // Un quai n'est proposé que si la station est desservie dans ce sens.
+        for (const [quai, lien] of Object.entries(quais)) {
+          lien.href = `quai-${quai.toLowerCase()}.html?station=${encodeURIComponent(s)}`;
+          lien.style.display = estDesservie(station, quai) ? '' : 'none';
+        }
         document.getElementById('lien-ligne').href = `ligne.html?station=${encodeURIComponent(s)}`;
         document.getElementById('lien-station').href = `station.html?station=${encodeURIComponent(s)}`;
       }
 
-      majLiens(currentSlug);
+      majLiens(sel.value);
       sel.addEventListener('change', (e) => majLiens(e.target.value));
     }
   </script>

@@ -19,7 +19,7 @@ Les erreurs HTTP amont sont conservées dans la réponse du relais (notamment 42
 
 ## Horaires et directions
 
-Les horodatages Navitia sans fuseau sont interprétés dans `Europe/Paris`, avec prise en compte des changements heure d'hiver/heure d'été. Les destinations inconnues ne sont pas classées arbitrairement dans une direction. Les stations à sens unique sont filtrées à partir du référentiel local.
+Les horodatages Navitia sans fuseau sont interprétés dans `Europe/Paris`, avec prise en compte des changements heure d'hiver/heure d'été. Les destinations inconnues ne sont pas classées arbitrairement dans une direction. Les stations à sens unique sont filtrées à partir du référentiel local. Un métro déjà parti n'est plus affiché, et « À quai » n'apparaît qu'à moins de 30 secondes du départ.
 
 Aucun horaire fictif n'est affiché lorsqu'une API échoue ou ne fournit aucun départ.
 
@@ -31,6 +31,18 @@ Définir `PRIM_API_KEY` dans l'environnement du serveur (localement dans `.env`,
 
 Le fichier local est une copie de travail des identifiants déjà utilisés par le projet. Il reste nécessaire de les confronter au référentiel IDFM/PRIM en production avant de considérer cette liste comme certifiée.
 
-## Interface
+## Sens de desserte
 
-Les fichiers HTML et CSS ne sont pas modifiés dans cette branche : le design, les couleurs, la mise en page et les animations sont conservés.
+À l'ouest, la ligne 10 forme une boucle à sens unique. Une station n'est proposée que sur le quai qui la dessert : elle disparaît de la liste et du menu de l'autre quai, et son adresse directe bascule sur le bon quai. Le terminus d'arrivée d'un sens (Boulogne – Pont de Saint-Cloud en Quai A, Gare d'Austerlitz en Quai B) est traité de la même façon.
+
+## Trafic et correspondances
+
+Le bandeau trafic ne retient que les incidents qui changent la circulation des métros de la ligne 10 : les pannes d'ascenseur ou d'escalier mécanique et les incidents d'autres lignes sont ignorés. Les correspondances affichent métro, RER et bus ; les bus de nuit ne sont proposés qu'entre minuit et 5 h.
+
+## Lancer et tester
+
+```
+npm install
+npm start      # http://localhost:3000
+npm test       # règles de la ligne 10 (lib/ligne10.js)
+```

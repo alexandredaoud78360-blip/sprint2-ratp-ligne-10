@@ -1,9 +1,19 @@
 // Sélection de la station à partir de l'URL.
 const params = new URLSearchParams(window.location.search);
-const slug = params.get('station') || 'boulogne-pont-de-saint-cloud';
+const slugDemande = params.get('station') || 'boulogne-pont-de-saint-cloud';
 const stationActuelle = (typeof STATIONS_LIGNE_10 !== 'undefined'
-  ? STATIONS_LIGNE_10.find(station => station.slug === slug) || STATIONS_LIGNE_10[0]
+  ? STATIONS_LIGNE_10.find(station => station.slug === slugDemande) || STATIONS_LIGNE_10[0]
   : { slug: 'boulogne-pont-de-saint-cloud', nom: 'Boulogne – Pont de Saint-Cloud', sens: 'both' });
+// Une station inconnue dans l'adresse retombe sur la première station de la ligne.
+const slug = stationActuelle.slug;
+
+// Quai A = vers Boulogne, Quai B = vers Gare d'Austerlitz.
+// Une station n'est proposée que sur le quai qui la dessert ; le terminus d'arrivée n'a pas de départ.
+const TERMINUS = { A: 'boulogne-pont-de-saint-cloud', B: 'gare-d-austerlitz' };
+function estDesservie(station, quai) {
+  if (!station || station.slug === TERMINUS[quai]) return false;
+  return quai === 'A' ? station.sens !== 'austerlitz-only' : station.sens !== 'boulogne-only';
+}
 
 function majHorloge() {
   const element = document.getElementById('horloge');
@@ -21,21 +31,30 @@ const page = window.location.pathname;
 const pageQuaiA = page.includes('quai-a');
 const pageQuaiB = page.includes('quai-b');
 const pageQuai = pageQuaiA || pageQuaiB;
+const quaiActuel = pageQuaiA ? 'A' : (pageQuaiB ? 'B' : null);
+
+// Écran de quai ouvert pour une station que ce sens ne dessert pas : on bascule sur l'autre quai.
+const mauvaisQuai = pageQuai && !estDesservie(stationActuelle, quaiActuel);
+if (mauvaisQuai) {
+  window.location.replace(`${pageQuaiA ? 'quai-b.html' : 'quai-a.html'}?station=${encodeURIComponent(slug)}`);
+}
+
+// Écrit un temps d'attente : le chiffre seul suivi de "min", ou un texte ("À quai", "--") sans "min".
+function ecrireTemps(element, attente) {
+  const minutes = /^(\d+)\s*min$/i.exec(attente || '');
+  const unite = element.closest('.ef-quai-temps-wrap')?.querySelector('.ef-quai-min');
+  element.textContent = minutes ? minutes[1] : (attente || '--');
+  element.classList.toggle('ef-quai-texte', !minutes && Boolean(attente) && attente !== '--');
+  if (unite) unite.style.display = minutes ? '' : 'none';
+}
 
 function afficherPassages(liste, indisponible = false) {
-  const nonDesservi = (pageQuaiA && stationActuelle.sens === 'austerlitz-only')
-    || (pageQuaiB && stationActuelle.sens === 'boulogne-only');
   const premier = document.getElementById('temps-1');
   const second = document.getElementById('temps-2');
   if (premier && second) {
-    if (nonDesservi) {
-      premier.textContent = '—';
-      second.textContent = '—';
-    } else {
-      // Aucun horaire de démonstration : "--" signifie qu'aucune donnée fiable n'est disponible.
-      premier.textContent = indisponible ? '--' : (liste[0]?.attente || '--').replace(/\s*min/i, '');
-      second.textContent = indisponible ? '--' : (liste[1]?.attente || '--').replace(/\s*min/i, '');
-    }
+    // Aucun horaire de démonstration : "--" signifie qu'aucune donnée fiable n'est disponible.
+    ecrireTemps(premier, indisponible ? '--' : liste[0]?.attente);
+    ecrireTemps(second, indisponible ? '--' : liste[1]?.attente);
     return;
   }
 
@@ -46,17 +65,17 @@ function afficherPassages(liste, indisponible = false) {
   );
   pastilles.forEach((element, index) => {
     element.dataset.pastilleTemps = 'true';
-    element.textContent = nonDesservi ? 'Non desservi' : (indisponible ? '-- min' : (liste[index]?.attente || '-- min'));
+    element.textContent = indisponible ? '-- min' : (liste[index]?.attente || '-- min');
   });
 }
 
 async function chargerDonneesStation() {
-  if (!pageQuai) return;
+  if (!pageQuai || mauvaisQuai) return;
   try {
     const response = await fetch(`/api/station?slug=${encodeURIComponent(stationActuelle.slug)}`);
     if (!response.ok) throw new Error(`API horaires HTTP ${response.status}`);
     const data = await response.json();
-    afficherPassages(pageQuaiA ? data.directionA : data.directionB);
+    afficherPassages((pageQuaiA ? data.directionA : data.directionB) || []);
   } catch (error) {
     console.warn('Horaires indisponibles :', error);
     afficherPassages([], true);
@@ -108,16 +127,18 @@ document.addEventListener('DOMContentLoaded', () => {
   nav.className = 'nav-ecrans';
   const links = [
     { href: `index.html${suffix}`, label: 'Accueil', page: 'index.html' },
-    { href: `quai-a.html${suffix}`, label: 'Quai A', page: 'quai-a.html' },
-    { href: `quai-b.html${suffix}`, label: 'Quai B', page: 'quai-b.html' },
+    estDesservie(stationActuelle, 'A') && { href: `quai-a.html${suffix}`, label: 'Quai A', page: 'quai-a.html' },
+    estDesservie(stationActuelle, 'B') && { href: `quai-b.html${suffix}`, label: 'Quai B', page: 'quai-b.html' },
     { href: `ligne.html${suffix}`, label: 'Ligne', page: 'ligne.html' },
     { href: `station.html${suffix}`, label: 'Station', page: 'station.html' }
-  ];
+  ].filter(Boolean);
   nav.innerHTML = links.map(link =>
     `<a href="${link.href}" class="${currentPage === link.page ? 'actif' : ''}">${link.label}</a>`
   ).join('');
 
-  const stationList = typeof STATIONS_LIGNE_10 !== 'undefined' ? STATIONS_LIGNE_10 : [];
+  // Sur un écran de quai, la liste ne contient que les stations desservies dans ce sens.
+  const stationList = (typeof STATIONS_LIGNE_10 !== 'undefined' ? STATIONS_LIGNE_10 : [])
+    .filter(station => !quaiActuel || estDesservie(station, quaiActuel));
   if (stationList.length) {
     const select = document.createElement('select');
     select.className = 'nav-select-station';
@@ -407,14 +428,16 @@ async function afficherInfosStation() {
 
   // Correspondances (API Navitia en direct, avec repli sur INFOS_STATIONS)
   let metro = info.metro;
+  let rer = [];
   let bus = info.bus;
 
   try {
     const res = await fetch(`/api/correspondances?slug=${encodeURIComponent(slug)}`);
     if (res.ok) {
       const apiData = await res.json();
-      if ((apiData.metro && apiData.metro.length > 0) || (apiData.bus && apiData.bus.length > 0)) {
+      if (apiData.metro?.length || apiData.rer?.length || apiData.bus?.length) {
         metro = apiData.metro || [];
+        rer = apiData.rer || [];
         bus = apiData.bus || [];
       }
     }
@@ -428,14 +451,20 @@ async function afficherInfosStation() {
       `</div>`
     : '';
 
+  const htmlRer = rer.length
+    ? `<div class="ef-corresp-metro"><span class="ef-rer-sm">RER</span>` +
+      rer.map(r => `<span class="ef-ligne13-sm ef-ligne-rer-sm" style="background:${r.bg};color:${r.color || '#060e1d'};">${r.num}</span>`).join('') +
+      `</div>`
+    : '';
+
   const htmlBus = bus.length
     ? `<div class="ef-bus-label">BUS</div><div class="ef-bus-grid">` +
       bus.map(b => `<span class="ef-bus-badge" style="background:${b.bg};color:${b.color};">${b.num}</span>`).join('') +
       `</div>`
     : '';
 
-  elCorresp.innerHTML = (htmlMetro || htmlBus)
-    ? htmlMetro + htmlBus
+  elCorresp.innerHTML = (htmlMetro || htmlRer || htmlBus)
+    ? htmlMetro + htmlRer + htmlBus
     : '<span style="font-size:24px;font-weight:600;">Aucune correspondance directe</span>';
 }
 
